@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+.DS_Store
+.secrets/
+*.env
+tools/ml-sharp/
+*.pt
+*.ply
+projects/*/renders/
+projects/*/film/
+projects/*/multiview/
+projects/*/sharp_*/
+_preview.html
+_film.html

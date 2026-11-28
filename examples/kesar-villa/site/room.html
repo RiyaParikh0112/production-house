@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photoreal Room</title>
+<style>
+:root{--ink:#f1ece2;--sun:#b8893a;--bg:#14120f}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 "Futura",system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#top{position:fixed;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+#name{font-family:Didot,"Bodoni 72",serif;font-size:26px;text-shadow:0 2px 8px #0008}
+#back{pointer-events:auto;color:var(--ink);text-decoration:none;border:1px solid #fff4;border-radius:999px;padding:7px 14px;background:#0005;backdrop-filter:blur(6px)}
+#hint{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0007;padding:8px 14px;border-radius:999px;font-size:13px;transition:opacity .6s}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);transition:opacity .6s}
+#load b{font-family:Didot,serif;font-weight:400;font-size:28px}
+.pad{position:fixed;bottom:22px;display:flex;gap:10px}
+.pad button{width:58px;height:58px;border-radius:50%;border:1px solid #fff4;background:#0006;color:var(--ink);font-size:22px;backdrop-filter:blur(6px)}
+#padL{left:16px} #padR{right:16px}
+@media (hover:hover){.pad{display:none}}
+</style></head><body>
+<div id="load"><b>Loading room…</b></div>
+<div id="top"><span id="name"></span><a id="back" href="index.html">Back to plan</a></div>
+<div id="hint">Drag to look · W A S D or the buttons to move</div>
+<div class="pad" id="padL"><button data-k="f" aria-label="Forward">↑</button><button data-k="b" aria-label="Back">↓</button></div>
+<div class="pad" id="padR"><button data-k="l" aria-label="Step left">←</button><button data-k="r" aria-label="Step right">→</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.1.0/dist/spark.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
+const q = new URLSearchParams(location.search), slug = q.get('r') || 'living';
+let meta = {}; try { const r = await fetch(`worlds/${slug}.json`); if (r.ok) meta = await r.json(); } catch(e) {}
+const WORLD = meta.frame === 'world';
+const src = q.get('src') || (WORLD ? `worlds/${slug}.ply` : `worlds/${slug}.spz`);
+document.getElementById('name').textContent = slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const renderer = new THREE.WebGLRenderer({antialias:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x14120f);
+const camera = new THREE.PerspectiveCamera(65, 1, 0.05, 200);
+scene.add(new SparkRenderer({renderer}));
+const splat = new SplatMesh({url: src});
+if (WORLD && meta.rect) {                             // soft room box behind the splat: holes show wall, floor and ceiling colour, not black
+  const [rx0,rz0,rx1,rz1]=meta.rect, h=meta.height||9, w=rx1-rx0, d=rz1-rz0;
+  scene.background = new THREE.Color(0x3a3128);
+  const mk=(c)=>new THREE.MeshBasicMaterial({color:c, side:THREE.BackSide});
+  const box=new THREE.Mesh(new THREE.BoxGeometry(w+.2,h+.1,d+.2), [mk(0xd9c9b0),mk(0xd9c9b0),mk(0x8a5a34),mk(0xd8c4a6),mk(0xd9c9b0),mk(0xd9c9b0)]);
+  box.position.set((rx0+rx1)/2, h/2-.05, (rz0+rz1)/2); scene.add(box);
+}
+if (!WORLD) {                                         // single-photo splat: OpenCV camera frame (y down) -> three.js y up
+  splat.quaternion.set(1,0,0,0); splat.scale.setScalar(meta.semantics?.metric_scale_factor || 1);
+}
+scene.add(splat);
+await splat.initialized; document.getElementById('load').style.opacity = 0; setTimeout(()=>document.getElementById('load').remove(),700);
+// walk: start at the photo's camera, look with drag, move on the ground plane, stay within a small radius
+let yaw = 0, pitch = 0; const pos = new THREE.Vector3(0,0,0), RMAX = +(q.get('radius')||2.2);
+const B = meta.bounds, SPEED = WORLD ? 4 : 1.1;      // merged rooms are in feet and bounded by the room box
+function jump(v){ pos.set(v.x, meta.start.eye, v.z); yaw = v.yaw; pitch = v.pitch ?? -.08; }
+if (WORLD) { jump(meta.start); camera.near = .2; camera.updateProjectionMatrix();
+  const bar = document.createElement('div'); bar.style.cssText='position:fixed;top:58px;left:16px;display:flex;gap:6px';
+  meta.views.forEach((v,i)=>{ const b=document.createElement('button'); b.textContent=`View ${i+1}`; b.style.cssText='border:1px solid #fff4;border-radius:999px;padding:6px 11px;background:#0006;color:#f1ece2;font:12px Futura,system-ui';
+    b.onclick=()=>jump({...v, pitch:-.1}); bar.appendChild(b); }); document.body.appendChild(bar); }
+const keys = {}; addEventListener('keydown',e=>keys[e.code]=true); addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('.pad button').forEach(b=>{ const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.stopPropagation();keys[k]=true}); ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>keys[k]=false)); });
+let drag=null; renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]; hint.style.opacity=0;});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{ if(!drag) return; const k=e.pointerType==='mouse'?.004:.006;
+  yaw-= (e.clientX-drag[0])*k; pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-drag[1])*k*.8)); drag=[e.clientX,e.clientY]; });
+function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(.05,clock.getDelta()), sp=SPEED*dt;
+  const f=((keys.KeyW||keys.ArrowUp||keys.f)?1:0)-((keys.KeyS||keys.ArrowDown||keys.b)?1:0);
+  const r=((keys.KeyD||keys.ArrowRight||keys.r)?1:0)-((keys.KeyA||keys.ArrowLeft||keys.l)?1:0);
+  if(f||r){ hint.style.opacity=0; const sy=Math.sin(yaw), cy=Math.cos(yaw);
+    pos.x+=(-sy*f+cy*r)*sp; pos.z+=(-cy*f-sy*r)*sp; if(WORLD){ pos.x=Math.max(B[0],Math.min(B[2],pos.x)); pos.z=Math.max(B[1],Math.min(B[3],pos.z)); }
+    else { const d=Math.hypot(pos.x,pos.z); if(d>RMAX){pos.x*=RMAX/d;pos.z*=RMAX/d;} } }
+  camera.position.copy(pos); camera.rotation.set(pitch,yaw,0,'YXZ');
+  renderer.render(scene,camera);
+});
+</script></body></html>

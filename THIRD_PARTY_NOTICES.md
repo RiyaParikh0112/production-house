@@ -1,0 +1,31 @@
+# Third-party notices
+
+These folders under `skills/` are included under the MIT license below: accessibility-design, acoustic-design, architect-calculator, architect-foundations, building-codes, building-envelope, building-programming, building-services, building-sustainability, building-typology, concept-design, construction-documentation, country-* (10), daylighting-design, design-theory, fire-life-safety, geographic-foundations, material-selection, spatial-planning, structural-systems.
+
+```
+MIT License
+
+Copyright (c) 2026 Abhinav Bhardwaj
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+3D models in `assets/models` and `examples/*/site/models` are from Poly Haven (CC0).
+
+Not included: Apple SHARP (code and weights are downloaded separately; the weights are licensed for research use only).
