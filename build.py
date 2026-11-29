@@ -91,6 +91,7 @@ def build(pdir: Path):
     i = tail.rfind("requestAnimationFrame(frame);")
     worlds = pdir / 'site' / 'worlds'
     if (worlds / 'house.glb').exists(): shutil.copy(ENG / 'house.html', pdir / 'site' / 'house.html')
+    if (worlds / 'house.glb').exists() and (pdir / 'walk.json').exists(): shutil.copy(pdir / 'walk.json', worlds / 'walk.json')   # the guided walk path
     baked = ['__house__'] if (worlds / 'house.glb').exists() else (sorted(p.name[:-10] for p in worlds.glob('*_baked.glb')) if worlds.exists() else [])
     if baked:
         names = {r['name'].lower().replace(' ', '_'): r['name'] for r in rooms}

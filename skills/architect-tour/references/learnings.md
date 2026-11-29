@@ -35,7 +35,7 @@ Read this before starting a project. Each item was learned the hard way in a rea
 - Codex CLI `image_generation`: pass `--image=<file>` and the prompt on stdin (`-i` eats the prompt). Run 3 in parallel, about 1 minute each.
 - Lock the camera and layout first in the prompt, then list the objects, then the style. Faithfulness to the 3D view was excellent.
 - Blocky 3D props get copied literally (car roofs became roof boxes). Give important props a decent shape first.
-- A sparse 3D room gives a sparse photo, even in EDITORIAL mode. Two things fixed the "not posh" look (Kesar Villa, v2 to v3):
+- A sparse 3D room gives a sparse photo, even in EDITORIAL mode. Two things fixed the "not posh" look (Villa Aranya, v2 to v3):
   1. Give the 3D a warm, rich base first: warm Botticino-style marble slabs (hsl 33°, 72–77% lightness, envMap about .45), a teak chevron floor in bedrooms, limewash walls, one hero artwork, a lantern, styled shelves.
   2. In the per-room facts, name specific luxury pieces (a curved bouclé sofa, a live-edge table, a green marble wall behind a round backlit mirror, a carved jaali mandir). Generic words like "sofa" give catalogue furniture.
 - Cold grey stone floors make the whole photo read cheap. Name the floor finish in the facts and in photo_extra.

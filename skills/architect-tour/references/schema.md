@@ -2,7 +2,7 @@
 
 ```json
 {
-  "name": "Kesar Villa",
+  "name": "Villa Aranya",
   "eyebrow": "3 BHK villa · 60′ × 44′ · Indian contemporary",
   "specs": ["3 bed", "3 bath", "Pooja room", "2,640 sq ft"],
   "blurb": "One or two sentences for the intro card.",

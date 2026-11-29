@@ -213,7 +213,7 @@ def bake(args):
          '--texture-size', '1024', '--simplify', 'false', '--prune-attributes', 'false'])
     run(['node', '-e', f"import('sharp').then(async ({{default:s}})=>{{await s('{W_ / 'house_lightmap.png'}').resize(2048).webp({{quality:88}}).toFile('{W_ / 'house_lightmap.webp'}')}})"])
     for f in ('house_full.glb', 'house_lightmap.png', 'house_lightmap_raw.png'): (W_ / f).unlink(missing_ok=True)
-    if not (W_ / 'sky.jpg').exists(): shutil.copy(ROOT / 'examples/kesar-villa/site/worlds/sky.jpg', W_ / 'sky.jpg')
+    if not (W_ / 'sky.jpg').exists(): shutil.copy(ROOT / 'examples/villa-aranya/site/worlds/sky.jpg', W_ / 'sky.jpg')
     run([sys.executable, 'build.py', d])
     mb = sum(f.stat().st_size for f in W_.glob('house*')) / 1e6
     say(f'✓ realistic walkthrough: {d}/site/house.html  ({mb:.1f} MB, {time.time()-t0:.0f}s)')

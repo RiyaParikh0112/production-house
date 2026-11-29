@@ -101,7 +101,7 @@
 **Never use (and why):** "revolutionary", "game-changing" (empty); "AI-generated design" (architects own the design).
 
 ## Proof Points
-**Metrics (measured on our own runs, Kesar Villa, 3 BHK 2,640 sq ft):**
+**Metrics (measured on our own runs, Villa Aranya, 3 BHK 2,640 sq ft):**
 - Plan read into 21 walls and 14 rooms in 52 seconds.
 - Whole house built and light-baked in 126 seconds; 13 MB to open on a phone.
 - 30-second film rendered and cut in about 1.5 minutes.

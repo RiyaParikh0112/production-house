@@ -56,6 +56,30 @@
    "decision": "allow",
    "reason": "no build is active here",
    "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T14:46:09.360Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T14:59:51.821Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T15:02:36.795Z",
+   "mode": "hook",
+   "host": "claude",
+   "decision": "allow",
+   "reason": "no build is active here",
+   "stopHookActive": false
   }
  ],
  "max": 3,
@@ -164,8 +188,8 @@
    },
    {
     "check": "section-height",
-    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\"",
-    "msg": "\"Photo of the Kesar Villa veranda\" lies outside section 6 (120 to 905px from its top; the section is 900px tall) (SR-2)",
+    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Villa Aranya verandah with a\"",
+    "msg": "\"Photo of the Villa Aranya veranda\" lies outside section 6 (120 to 905px from its top; the section is 900px tall) (SR-2)",
     "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
     "widths": [
      1440
@@ -175,7 +199,7 @@
      "section-height"
     ],
     "wheres": [
-     "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\""
+     "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Villa Aranya verandah with a\""
     ]
    },
    {
@@ -196,7 +220,7 @@
    },
    {
     "check": "flush",
-    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\"",
+    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Villa Aranya verandah w\"",
     "msg": "section#impact and section#pricing run together: -175px between their content, on one ground",
     "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
     "widths": [
@@ -207,7 +231,7 @@
      "flush"
     ],
     "wheres": [
-     "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\""
+     "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Villa Aranya verandah w\""
     ]
    },
    {
@@ -812,8 +836,8 @@
   },
   {
    "check": "section-height",
-   "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\"",
-   "msg": "\"Photo of the Kesar Villa veranda\" lies outside section 6 (120 to 905px from its top; the section is 900px tall) (SR-2)",
+   "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Villa Aranya verandah with a\"",
+   "msg": "\"Photo of the Villa Aranya veranda\" lies outside section 6 (120 to 905px from its top; the section is 900px tall) (SR-2)",
    "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
    "widths": [
     1440
@@ -823,7 +847,7 @@
     "section-height"
    ],
    "wheres": [
-    "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\""
+    "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Villa Aranya verandah with a\""
    ]
   },
   {
@@ -844,7 +868,7 @@
   },
   {
    "check": "flush",
-   "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\"",
+   "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Villa Aranya verandah w\"",
    "msg": "section#impact and section#pricing run together: -175px between their content, on one ground",
    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
    "widths": [
@@ -855,7 +879,7 @@
     "flush"
    ],
    "wheres": [
-    "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\""
+    "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Villa Aranya verandah w\""
    ]
   },
   {
