@@ -9,6 +9,7 @@
   ph photos <name> [--redo]  an editorial photo of every room (Codex image generation)
   ph bake <name> [room|all]  realistic rooms: Blender builds the house, bakes the light, exports GLB
   ph film <name>             30 s film (16:9 and 9:16) from the tour and the room photos
+  ph advise <name> [--ai]    architect review: NBC 2016 sizes, window ratios, daylight factor, ventilation (+ AI recommendations)
   ph serve [port]            serve projects/ on http://127.0.0.1:<port>/
   ph publish <name>          publish the site to GitHub Pages as <github user>/<name>-tour
 """
@@ -239,7 +240,70 @@ def film(args):
     shutil.rmtree(d / '.chrome', ignore_errors=True); (fr / 'done.jpg').unlink(missing_ok=True)
     run([sys.executable, 'cut_film.py', d, *slugs])
 
-CMDS = dict(film=film, doctor=doctor, new=new, plan=plan, check=check, build=build, photos=photos, bake=bake, serve=serve, publish=publish)
+# ---------------- advise: an architect's review using the architecture skills ----------------
+M2 = 0.092903; M = 0.3048
+NBC = {  # from skills/country-india (NBC 2016 Part 3/4 quick reference) and skills/accessibility-design
+    'habitable_m2': 9.5, 'family_m2': 13.93, 'kitchen_m2': 5.5, 'bath_m2': 1.8, 'bath_min_dim_m': 1.2,
+    'corridor_m': 1.0, 'door_internal_m': 0.85, 'door_entrance_m': 0.9, 'clear_height_m': 2.75, 'window_floor_ratio': 0.10}
+HABITABLE = {'living', 'dining', 'master', 'bedroom', 'study'}
+
+def room_windows(P, r):
+    """Windows and glass doors on the room's own edges: list of (width_ft, sill_ft, head_ft, side)."""
+    x0, z0, x1, z1 = r['r']; out = []
+    for w in P['walls']:
+        ax, az, bx, bz = w['a']
+        for o in w.get('ops', []):
+            if o['t'] not in ('window', 'glass'): continue
+            if az == bz and az in (z0, z1):        # east-west wall on the room's north or south edge
+                a, b = max(ax + o['s'], x0), min(ax + o['e'], x1)
+                if b - a > .5: out.append((b - a, 3.0 if o['t'] == 'window' else 0.0, 7.5 if o['t'] == 'window' else 8.0, 'N' if az == z0 else 'S'))
+            elif ax == bx and ax in (x0, x1):
+                a, b = max(az + o['s'], z0), min(az + o['e'], z1)
+                if b - a > .5: out.append((b - a, 3.0 if o['t'] == 'window' else 0.0, 7.5 if o['t'] == 'window' else 8.0, 'W' if ax == x0 else 'E'))
+    return out
+
+def advise(args):
+    d = pdir(args[0]); P = json.loads((d / 'project.json').read_text()); H = 9.0
+    calc = ROOT / 'skills/architect-calculator/scripts/daylight_calculator.py'
+    rows, issues = [], []
+    if H * M < NBC['clear_height_m']: issues.append(f'Ceiling {H} ft = {H*M:.2f} m clear is under NBC 2.75 m: use 9.5–10 ft.')
+    for r in P['rooms']:
+        if r.get('outdoor'): continue
+        x0, z0, x1, z1 = r['r']; w, dd = x1 - x0, z1 - z0; a = w * dd * M2; t = r['type']; note = []
+        if t in HABITABLE and a < NBC['habitable_m2']: note.append(f'under NBC 9.5 m² habitable minimum')
+        if t == 'kitchen' and a < NBC['kitchen_m2']: note.append('under NBC 5.5 m² kitchen minimum')
+        if t == 'bath' and (a < NBC['bath_m2'] or min(w, dd) * M < NBC['bath_min_dim_m']): note.append('under NBC 1.8 m² / 1.2 m bathroom minimum')
+        if t == 'passage' and min(w, dd) * M < NBC['corridor_m']: note.append('corridor narrower than 1.0 m')
+        win = room_windows(P, r); wa = sum(ww * (hd - sl) for ww, sl, hd, _ in win) * M2
+        df = None
+        if win and t not in ('passage', 'utility'):
+            ww = sum(x[0] for x in win); sill = min(x[1] for x in win); head = max(x[2] for x in win)
+            depth = dd if win[0][3] in 'NS' else w; width = w if win[0][3] in 'NS' else dd
+            out = subprocess.run([sys.executable, str(calc), '--room-width', f'{width*M:.2f}', '--room-depth', f'{depth*M:.2f}', '--room-height', f'{H*M:.2f}',
+                                  '--window-width', f'{min(ww, width)*M:.2f}', '--window-height', f'{(head-sill)*M:.2f}', '--window-sill-height', f'{sill*M:.2f}', '--json'],
+                                 capture_output=True, text=True)
+            try: df = json.loads(out.stdout)['daylight_factor_pct']
+            except Exception: pass
+        if t in HABITABLE | {'kitchen'}:
+            if not win: note.append('no window: no daylight or cross-ventilation')
+            elif wa < NBC['window_floor_ratio'] * a: note.append(f'window area {wa:.1f} m² is under 1/10 of floor ({a/10:.1f} m²)')
+            if df is not None and df < 2: note.append(f'daylight factor {df:.1f}% (aim for 2%+)')
+            if len({x[3] for x in win}) >= 2: note.append('cross-ventilation: windows on two sides ✓')
+        if t == 'bath' and not win: note.append('no window: needs an exhaust fan or a ventilation shaft')
+        rows.append((r['name'], f'{w:g}×{dd:g} ft', f'{a:.1f} m²', f'{wa:.1f} m²' if win else '—', f'{df:.1f}%' if df is not None else '—', '; '.join(note) or 'OK'))
+    lines = [f'# Architect review: {P["name"]}', '', 'Checks use NBC 2016 values from `skills/country-india` and the BRE daylight method in `skills/architect-calculator`.', '',
+             '| Room | Size | Area | Windows | Daylight | Notes |', '|---|---|---|---|---|---|'] + ['| ' + ' | '.join(x) + ' |' for x in rows]
+    if issues: lines += ['', '## Whole house'] + [f'- {i}' for i in issues]
+    rep = d / 'advice.md'; rep.write_text('\n'.join(lines) + '\n'); say('\n'.join(lines))
+    if '--ai' in args:     # narrative review by Codex with the skills as context
+        ctx = '\n\n'.join((ROOT / 'skills' / k / 'SKILL.md').read_text()[:12000] for k in ('country-india', 'building-programming', 'daylighting-design', 'accessibility-design'))
+        prompt = (f"You are a senior Indian residential architect. Using the reference below, the plan data and the checks, append to advice.md a section "
+                  f"'## Recommendations' with 3–6 concrete improvements (each: what to change, why, trade-off), plus a short Vastu note per room only if brief.txt asks for Vastu. "
+                  f"Edit only advice.md.\n\nPLAN:\n{json.dumps(P)}\n\nBRIEF:\n{(d / 'input/brief.txt').read_text() if (d / 'input/brief.txt').exists() else ''}\n\nREFERENCE:\n{ctx}")
+        subprocess.run(['codex', 'exec', '--skip-git-repo-check', '-s', 'workspace-write', '-C', str(d), '-'], input=prompt, text=True, capture_output=True)
+        say(f'✓ recommendations added: {rep}')
+
+CMDS = dict(advise=advise, film=film, doctor=doctor, new=new, plan=plan, check=check, build=build, photos=photos, bake=bake, serve=serve, publish=publish)
 if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in CMDS: say(__doc__); sys.exit(0)
     CMDS[sys.argv[1]](sys.argv[2:])

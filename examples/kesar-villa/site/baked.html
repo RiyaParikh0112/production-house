@@ -18,6 +18,7 @@ canvas{display:block;width:100vw;height:100vh}
 </style></head><body>
 <div id="load">Loading room…</div>
 <div id="top"><span id="name">Living</span><span><button class="pill" id="vr" hidden>View in VR</button> <a class="pill" href="index.html">Back to plan</a></span></div>
+<div id="rooms" style="position:fixed;left:16px;right:16px;top:58px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
 <div id="hint">Drag to look · W A S D or the buttons to walk</div>
 <div class="pad" id="padL"><button data-k="f" aria-label="Forward">↑</button><button data-k="b" aria-label="Back">↓</button></div>
 <div class="pad" id="padR"><button data-k="l" aria-label="Step left">←</button><button data-k="r" aria-label="Step right">→</button></div>
@@ -26,7 +27,10 @@ canvas{display:block;width:100vw;height:100vh}
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const FT = 0.3048, q = new URLSearchParams(location.search), slug = q.get('r') || 'living';
-const meta = await (await fetch(`worlds/${slug}_baked.json`)).json();   // {start:{x,z,yaw,pitch,eye}, rect:[x0,z0,x1,z1]} in feet
+const meta = await (await fetch(`worlds/${slug}_baked.json`)).json();
+try { const idx = await (await fetch('worlds/index.json')).json(); const bar = document.getElementById('rooms');      // switch rooms
+  idx.rooms.forEach(r => { const a = document.createElement('a'); a.className = 'pill'; a.href = `baked.html?r=${r.slug}`; a.textContent = r.name;
+    if (r.slug === slug) { a.style.background = '#f1ece2'; a.style.color = '#14120f'; } bar.appendChild(a); }); } catch (e) {}   // {start:{x,z,yaw,pitch,eye}, rect:[x0,z0,x1,z1]} in feet
 document.getElementById('name').textContent = slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;

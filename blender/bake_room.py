@@ -71,6 +71,12 @@ for lst, name in ((floor, 'floor'), (arch, 'shell'), (furn, 'furniture'), (ctx, 
         m.node_tree.nodes.active = n
     targets.append((j, im))
 
+# polished metal has no diffuse colour, so a diffuse bake turns brass and steel black: bake them as their matte colour
+for m in bpy.data.materials:
+    if m.use_nodes and 'Principled BSDF' in m.node_tree.nodes:
+        b_ = m.node_tree.nodes['Principled BSDF']
+        if not b_.inputs['Metallic'].is_linked and b_.inputs['Metallic'].default_value > .4:
+            b_.inputs['Metallic'].default_value = 0.0; b_.inputs['Roughness'].default_value = max(.45, b_.inputs['Roughness'].default_value)
 sc.render.bake.use_pass_direct = True; sc.render.bake.use_pass_indirect = True
 sc.render.bake.use_pass_diffuse = True; sc.render.bake.use_pass_glossy = False
 sc.render.bake.use_pass_transmission = True; sc.render.bake.use_pass_emit = True

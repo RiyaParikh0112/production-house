@@ -91,6 +91,10 @@ def build(pdir: Path):
     i = tail.rfind("requestAnimationFrame(frame);")
     worlds = pdir / 'site' / 'worlds'
     baked = sorted(p.name[:-10] for p in worlds.glob('*_baked.glb')) if worlds.exists() else []
+    if baked:
+        names = {r['name'].lower().replace(' ', '_'): r['name'] for r in rooms}
+        shutil.copy(ENG / 'baked.html', pdir / 'site' / 'baked.html')
+        (worlds / 'index.json').write_text(json.dumps({'name': P['name'], 'rooms': [{'slug': b, 'name': names.get(b, b)} for b in baked]}))
     tail = tail[:i] + (ENG / '_vr.js').read_text() + f"\nconst BAKED={json.dumps(baked)};\n" + (ENG / '_baked.js').read_text() + '\n' + (ENG / '_export.js').read_text() + "\nrenderer.setAnimationLoop(frame);" + tail[i + len("requestAnimationFrame(frame);"):]
     models = cut(tail, 'const PLACE = [', '/* ---------- ambient occlusion')
     loader = ("function hideTag(tag){ if(!tag) return; scene.traverse(o=>{ if(o.userData.tag===tag) o.visible=false; }); }\n"
