@@ -13,6 +13,9 @@ input/ (plan + mood board) ─► project.json ─► build.py ─► site/ (tou
                                   └─ style ──► photos.py ◄─┘ renders/<room>_3d.jpg ─► room photos
 ```
 
+## Fast path: the `ph` command (repository root)
+`python3 ph.py doctor` → `new <name>` → (plan, mood board, brief.txt in `input/`) → `plan <name>` (Codex reads the drawing, then checks it) → `build` → `photos` → `bake <name> all` (Blender light bake via headless-Chrome export of the furnished house) → `film` → `publish`. Use the manual steps below to fix or extend any single stage.
+
 ## Steps
 
 1. **Collect inputs** in `projects/<slug>/input/`: the plan (image or PDF page), the mood board, and any reference photos. Ask only for what blocks you: the overall size if the plan has no dimensions.
