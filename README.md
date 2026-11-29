@@ -1,24 +1,24 @@
-# Pravesh, by Production House
+<p align="center">
+  <img src="docs/readme/banner.png" alt="Pravesh by Production House: drop in a floor plan, get a home your client can walk through on a phone. A floor plan turns into photos of the living room, kitchen and verandah of Kesar Villa." width="100%" />
+</p>
 
-![Kesar Villa walkthrough: the living room, master bedroom, kitchen and master toilet, built from a floor plan](docs/img/walk-living.webp)
+<p align="center">
+  <a href="https://riyaparikh0112.github.io/kesar-villa-tour/house.html"><img src="https://img.shields.io/badge/walk_the_demo_home-Kesar_Villa_%E2%86%92-6E7F5E?style=for-the-badge" alt="Walk the demo home: Kesar Villa"></a>
+  <a href="https://riyaparikh0112.github.io/production-house/"><img src="https://img.shields.io/badge/product_page-%E2%86%92-9A6B45?style=for-the-badge" alt="Product page"></a>
+  <a href="docs/img/film.mp4"><img src="https://img.shields.io/badge/watch_the_30_s_film-%E2%96%B6-2B2620?style=for-the-badge" alt="Watch the 30 second film"></a>
+</p>
 
-**For architects and builders: drop in a floor plan, get a walkable 3D home your client can open on a phone, room photos, realistic baked rooms, a 30-second film, and VR on Quest and Vision Pro.**
+<br/>
 
-**Product page:** [riyaparikh0112.github.io/production-house](https://riyaparikh0112.github.io/production-house/) · **Live demo:** [Kesar Villa walkthrough](https://riyaparikh0112.github.io/kesar-villa-tour/house.html)
+<p align="center">
+  <img src="docs/readme/pipeline.png" alt="One plan, six outputs: read the plan (ph plan), walk it (ph build), room photos (ph photos), real light (ph bake), a 30 second film (ph film), share and VR (ph publish)." width="100%" />
+</p>
 
-| Room photo | Blender render | Walkthrough |
-|---|---|---|
-| ![](docs/img/photo-toilet.webp) | ![](docs/img/render-toilet.webp) | ![](docs/img/walk-toilet.webp) |
+<p align="center">
+  <img src="docs/readme/sameroom.png" alt="The same kitchen three ways: the live walkthrough, the baked room with real light, and the room photo." width="100%" />
+</p>
 
-```
-plan.png + moodboard.png + brief.txt
-   │  ph plan     AI reads the drawing → project.json (walls, doors, windows, rooms), checked
-   │  ph build    walkable tour: phone, laptop, VR (Quest sticks, Vision Pro gaze + pinch)
-   │  ph photos   a magazine-style photo of every room
-   │  ph bake     Blender builds the house, bakes real light → realistic walkable rooms
-   │  ph film     30 s reel (16:9 and 9:16)
-   └  ph publish  a public link on GitHub Pages, free
-```
+<br/>
 
 ## Install (macOS, Linux)
 ```bash
