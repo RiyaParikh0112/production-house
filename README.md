@@ -56,3 +56,13 @@ MVP. Rooms are rectangles. The furnisher is rule-based. Plans are turned into `p
 
 ## License
 MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
+
+## Realistic rooms (Blender light bake)
+The live tour is fast but simple. For a room that holds up from every angle and in VR, build it in Blender and bake the light:
+```bash
+# free CC0 textures and models from Poly Haven go in blender/tex and blender/models (see blender/build_room.py)
+Blender -b -P blender/build_room.py -- examples/kesar-villa living --render living.png --save living.blend
+Blender -b living.blend -P blender/bake_room.py -- examples/kesar-villa living examples/kesar-villa/site/worlds/living_baked.glb --size 4096
+python3 build.py examples/kesar-villa      # adds a "Realistic 3D" button for every baked room
+```
+The room, its furniture and the rest of the house are baked into three textures (Cycles: direct + indirect light), exported as an unlit GLB, and shown in `site/baked.html` with walking and WebXR VR.

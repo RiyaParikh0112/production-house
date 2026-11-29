@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Baked Room</title>
+<style>
+:root{--ink:#f1ece2;--bg:#14120f}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 Futura,system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh}
+#top{position:fixed;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#name{font-family:Didot,"Bodoni 72",serif;font-size:26px;text-shadow:0 2px 8px #0008}
+.pill{color:var(--ink);text-decoration:none;border:1px solid #fff4;border-radius:999px;padding:7px 14px;background:#0005;backdrop-filter:blur(6px);font:inherit;font-size:13px}
+#hint{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#0007;padding:8px 14px;border-radius:999px;font-size:13px;transition:opacity .6s;white-space:nowrap}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);transition:opacity .6s;font-family:Didot,serif;font-size:26px}
+.pad{position:fixed;bottom:22px;display:flex;gap:10px}
+.pad button{width:58px;height:58px;border-radius:50%;border:1px solid #fff4;background:#0006;color:var(--ink);font-size:22px;backdrop-filter:blur(6px)}
+#padL{left:16px} #padR{right:16px}
+@media (hover:hover){.pad{display:none}}
+</style></head><body>
+<div id="load">Loading room…</div>
+<div id="top"><span id="name">Living</span><span><button class="pill" id="vr" hidden>View in VR</button> <a class="pill" href="index.html">Back to plan</a></span></div>
+<div id="hint">Drag to look · W A S D or the buttons to walk</div>
+<div class="pad" id="padL"><button data-k="f" aria-label="Forward">↑</button><button data-k="b" aria-label="Back">↓</button></div>
+<div class="pad" id="padR"><button data-k="l" aria-label="Step left">←</button><button data-k="r" aria-label="Step right">→</button></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const FT = 0.3048, q = new URLSearchParams(location.search), slug = q.get('r') || 'living';
+const meta = await (await fetch(`worlds/${slug}_baked.json`)).json();   // {start:{x,z,yaw,pitch,eye}, rect:[x0,z0,x1,z1]} in feet
+document.getElementById('name').textContent = slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;   // light is already baked in
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfd3e6);
+new THREE.TextureLoader().load('worlds/sky.jpg', t=>{ t.mapping=THREE.EquirectangularReflectionMapping; t.colorSpace=THREE.SRGBColorSpace; scene.background=t; });
+{ const g=new THREE.Mesh(new THREE.PlaneGeometry(400,400), new THREE.MeshBasicMaterial({color:0x7d8f4e})); g.rotation.x=-Math.PI/2; g.position.set(9,-0.08,7); scene.add(g); }   // lawn seen through the windows
+const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 300);
+const gltf = await new GLTFLoader().loadAsync(`worlds/${slug}_baked.glb`);
+gltf.scene.traverse(o=>{ if(o.isMesh){ const m=o.material; if(m.map){ m.map.anisotropy=renderer.capabilities.getMaxAnisotropy(); } } });
+scene.add(gltf.scene);
+document.getElementById('load').style.opacity=0; setTimeout(()=>document.getElementById('load').remove(),700);
+// walk in feet, convert to metres for the camera; stay inside the room box
+const [rx0,rz0,rx1,rz1] = meta.rect, IN=1.2;
+let x=meta.start.x, z=meta.start.z, yaw=meta.start.yaw, pitch=meta.start.pitch??-.08; const EYE=meta.start.eye||5.3;
+const keys={}; addEventListener('keydown',e=>keys[e.code]=true); addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('.pad button').forEach(b=>{ const k=b.dataset.k; b.addEventListener('pointerdown',e=>{e.stopPropagation();keys[k]=true}); ['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,()=>keys[k]=false)); });
+let drag=null; renderer.domElement.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY]; hint.style.opacity=0;});
+addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{ if(!drag) return; const k=e.pointerType==='mouse'?.004:.006; yaw-=(e.clientX-drag[0])*k; pitch=Math.max(-1.1,Math.min(1.1,pitch-(e.clientY-drag[1])*k*.8)); drag=[e.clientX,e.clientY]; });
+function resize(){ renderer.setSize(innerWidth,innerHeight,false); camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+// VR: same room in a headset; left stick walks, right stick snap-turns
+renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor');
+const rig = new THREE.Group(); scene.add(rig); let turnLock=false;
+if (navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(()=>false) || /[?&]vr=1/.test(location.search)) {
+  const b=document.getElementById('vr'); b.hidden=false;
+  b.onclick=async()=>{ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}); await renderer.xr.setSession(s); };
+}
+renderer.xr.addEventListener('sessionstart',()=>{ rig.position.set(x*FT,0,z*FT); rig.rotation.y=yaw; rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0); });
+renderer.xr.addEventListener('sessionend',()=>{ scene.add(camera); });
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), clock=new THREE.Clock(), fwd=new THREE.Vector3();
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(.05,clock.getDelta());
+  if (renderer.xr.isPresenting) {
+    const s=renderer.xr.getSession(); let mx=0,mz=0,turn=0;
+    for(const src of s.inputSources){ const g=src.gamepad; if(!g) continue; const a=g.axes.length>=4?[g.axes[2],g.axes[3]]:[g.axes[0]||0,g.axes[1]||0];
+      if(src.handedness==='right') turn=a[0]; else { mx=a[0]; mz=a[1]; } }
+    if(Math.hypot(mx,mz)>.15){ camera.getWorldDirection(fwd); fwd.y=0; fwd.normalize(); const sp=1.4*dt;
+      rig.position.x+=(fwd.x*-mz - fwd.z*mx)*sp; rig.position.z+=(fwd.z*-mz + fwd.x*mx)*sp;
+      rig.position.x=clamp(rig.position.x,(rx0+IN)*FT,(rx1-IN)*FT); rig.position.z=clamp(rig.position.z,(rz0+IN)*FT,(rz1-IN)*FT); }
+    if(Math.abs(turn)>.7&&!turnLock){ turnLock=true; rig.rotation.y-=Math.sign(turn)*Math.PI/6; } if(Math.abs(turn)<.3) turnLock=false;
+  } else {
+    const f=((keys.KeyW||keys.ArrowUp||keys.f)?1:0)-((keys.KeyS||keys.ArrowDown||keys.b)?1:0), r=((keys.KeyD||keys.ArrowRight||keys.r)?1:0)-((keys.KeyA||keys.ArrowLeft||keys.l)?1:0);
+    if(f||r){ hint.style.opacity=0; const sp=4.5*dt, sy=Math.sin(yaw), cy=Math.cos(yaw);
+      x=clamp(x+(-sy*f+cy*r)*sp, rx0+IN, rx1-IN); z=clamp(z+(-cy*f-sy*r)*sp, rz0+IN, rz1-IN); }
+    camera.position.set(x*FT, EYE*FT, z*FT); camera.rotation.set(pitch,yaw,0,'YXZ');
+  }
+  renderer.render(scene,camera);
+});
+</script></body></html>
