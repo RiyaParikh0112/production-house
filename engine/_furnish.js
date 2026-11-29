@@ -2,6 +2,8 @@
 // Frames: at(x,z,rot,fn) builds fn's pieces in a local frame whose -z faces the wall and +z faces the room.
 let CUR=null, TAGN=0; const MODEL_JOBS=[], OCC=[], DOORZ=[];
 let MANDIR=null, ROOMI=-1; const HERO=[];
+// LAYOUT: what goes where, for the Blender bake (frame = wall frame: origin on the wall face, local +z into the room)
+const LAYOUT=[]; function rec(kind,g,p={}){ LAYOUT.push({kind, room:(ROOMS[ROOMI]||{}).name||'', x:g?g.position.x:p.x, z:g?g.position.z:p.z, rot:g?g.rotation.y:(p.rot||0), ...p}); return g; }
 const curtain=(x,z,alongX,h=8.2)=>box(alongX?1.4:.3,h,alongX?.3:1.4,x,.35,z,MAT.linen,{round:.14,cast:true});
 function at(x,z,rot,fn){ const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=rot; (CUR||scene).add(g); const prev=CUR; CUR=g; try{ fn(g); } finally { CUR=prev; } return g; }
 function toWorld(g,lx,lz){ const c=Math.cos(g.rotation.y), s=Math.sin(g.rotation.y); return [g.position.x+lx*c+lz*s, g.position.z-lx*s+lz*c]; }
@@ -44,23 +46,24 @@ const roomFrame=(rm,fn)=>at(0,0,0,fn);
 function furnishBedroom(rm,E,master){
   const W=master?6:5, L=7, need=W+(master?3.4:1.8);
   const s=best(E,'tall',need)||best(E,'low',need)||best(E,'tall',W+.4)||best(E,'low',W+.4); if(!s||s.e.depth<L+2.5) return;
-  const [cx,cz]=[(rm.r[0]+rm.r[2])/2,(rm.r[1]+rm.r[3])/2];
+  const [cx,cz]=[(rm.r[0]+rm.r[2])/2,(rm.r[1]+rm.r[3])/2]; let ns_=[1];
   const g=wallFrame(s.e,s.t,0,()=>{
     at(0,L/2,-Math.PI/2,()=>bed(0,0,L,W,true,master?MAT.duvetA:MAT.duvetB,master?MAT.headA:MAT.headB));
-    const ns=(s.L>=W+3.4)?[-1,1]:[1];
+    const ns=(s.L>=W+3.4)?[-1,1]:[1]; ns_=ns;
     ns.forEach(k=>{ const x=k*(W/2+1.05); swap('ClassicNightstand_01',1,()=>nightstand(x,.9),x,0,.6,0);
       cyl(.08,.08,.6,x,2.3,.6,MAT.brass); cyl(.42,.5,.6,x,2.85,.6,MAT.shade,{cast:false}); });
     plane(-W/2-1.5,1.2,W/2+1.5,L+2.2,.035,MAT.dhurrie);
     if(master && s.e.depth>=L+4) box(W-.6,1.5,1.5,0,0,L+1.15,MAT.linen,{round:.25});
   });
   footprint(g,-W/2-.3,0,W/2+.3,L+(master?2:0)); footprint(g,-W/2-1.9,0,W/2+1.9,1.6); HERO[ROOMI]=toWorld(g,0,L*.45);
+  rec('bed',g,{W,L,master,ns:ns_,bench:!!(master&&s.e.depth>=L+4)});
   if(s.e.tall.some(([a,b])=>a<=s.t-2&&b>=s.t+2)) wallFrame(s.e,s.t,0,()=>frameArt(0,5.4,.08,3.4,2.2,true,master?MAT.pichwai:MAT.art2));
   // wardrobe on another solid wall
   const w=best(E,'tall',6,[s.e]); if(w){ const len=Math.min(w.L-.4,10); const g2=wallFrame(w.e,w.t,0,()=>wardrobe(0,1,len,2,1)); const r2=footprint(g2,-len/2,0,len/2,2,false);
-    if(!free(r2)){ g2.removeFromParent(); OCC.pop(); } else coll(...r2); }
+    if(!free(r2)){ g2.removeFromParent(); OCC.pop(); } else { coll(...r2); rec('wardrobe',g2,{len}); } }
   // desk under a window in the second bedroom
-  if(!master){ const d=best(E,'low',4,[s.e]); if(d){ const g3=wallFrame(d.e,d.t,0,()=>{ box(4,2.5,1.8,0,0,.9,MAT.oak); deskProps(0,2.5,.7,true); chair(0,2.4,0); }); const r3=footprint(g3,-2,0,2,1.8,false); if(!free(r3)){ g3.removeFromParent(); OCC.pop(); } else coll(...r3); } }
-  fan(cx,cz); warm(cx,7,cz,.3,16);
+  if(!master){ const d=best(E,'low',4,[s.e]); if(d){ const g3=wallFrame(d.e,d.t,0,()=>{ box(4,2.5,1.8,0,0,.9,MAT.oak); deskProps(0,2.5,.7,true); chair(0,2.4,0); }); const r3=footprint(g3,-2,0,2,1.8,false); if(!free(r3)){ g3.removeFromParent(); OCC.pop(); } else { coll(...r3); rec('desk',g3,{}); } } }
+  fan(cx,cz); rec('fan',null,{x:cx,z:cz}); warm(cx,7,cz,.3,16);
 }
 function furnishLiving(rm,E){
   const s=best(E,'tall',7)||best(E,'low',7); const [cx,cz]=[(rm.r[0]+rm.r[2])/2,(rm.r[1]+rm.r[3])/2];
@@ -77,8 +80,9 @@ function furnishLiving(rm,E){
       lamp(-w/2-1.3,D+.6);
     });
     footprint(g,-3.6,0,3.6,1.6); footprint(g,-w/2,D-1.6,w/2,D+1.6); footprint(g,-2.1,D-4.5,2.1,D-2.3); HERO[ROOMI]=toWorld(g,0,D-2.2);
+    rec('living',g,{D,w,console:Math.min(7,s.L-.6),tv:Math.min(5.2,s.L-1),chair:s.e.depth>=13});
   }
-  corners(rm,['potted_plant_01','potted_plant_02']); fan(cx,cz); warm(cx,7.2,cz,.5,24);
+  corners(rm,['potted_plant_01','potted_plant_02']); fan(cx,cz); rec('fan',null,{x:cx,z:cz}); warm(cx,7.2,cz,.5,24);
 }
 function furnishDining(rm,E){
   const [x0,z0,x1,z1]=rm.r, cx=(x0+x1)/2, cz=(z0+z1)/2, alongX=(x1-x0)>=(z1-z0), long=Math.max(x1-x0,z1-z0), short=Math.min(x1-x0,z1-z0);
@@ -91,7 +95,7 @@ function furnishDining(rm,E){
     swap('modern_ceiling_lamp_01',1,()=>pendant(0,0,.9),0,H-1.173*3.28084,0,0);
     swap('potted_plant_04',1.4,()=>cyl(.4,.3,.3,0,2.6,0,MAT.ceramic),0,2.6,0,0);
   });
-  footprint(g,-1.8,-tl/2-.1,1.8,tl/2+.1); footprint(g,-3.4,-tl/2,3.4,tl/2,false); HERO[ROOMI]=[cx,cz];
+  footprint(g,-1.8,-tl/2-.1,1.8,tl/2+.1); footprint(g,-3.4,-tl/2,3.4,tl/2,false); HERO[ROOMI]=[cx,cz]; rec('dining',g,{tl,n});
   if(Math.min(x1-x0,z1-z0)>=10) fan(cx+(alongX?0:0),cz); warm(cx,6,cz,.45,16);
 }
 function furnishKitchen(rm,E){
@@ -110,7 +114,7 @@ function furnishKitchen(rm,E){
     cyl(.45,.45,.3,r0+runL*.42,2.99,.9,MAT.steel);
     for(const y of [5.0,6.4]) box(Math.min(3,runL*.25),.12,1,r0+runL*.4,y,.5,MAT.teak);
   });
-  footprint(g,-len/2,0,len/2,2.4); HERO[ROOMI]=toWorld(g,0,1.5);
+  footprint(g,-len/2,0,len/2,2.4); HERO[ROOMI]=toWorld(g,0,1.5); rec('kitchen',g,{len,hasFridge,runL});
   // island when there is room for two 3.5 ft aisles
   const inward=s.e.depth, along=Math.min(len,12);
   if(inward>=12.5 && along>=8){ const iw=Math.min(along-2,7);
@@ -118,18 +122,18 @@ function furnishKitchen(rm,E){
       box(iw,2.5,2.5,0,.35,z,MAT.cab); box(iw+.6,.14,3.4,0,2.85,z+.45,MAT.marble); for(const ex of [-iw/2-.23,iw/2+.23]) box(.14,2.85,3.4,ex,0,z+.45,MAT.marble);
       for(let i=0;i<Math.floor(iw/2.2);i++){ const x=-iw/2+1.1+i*2.2; swap('bar_chair_round_01',1.08,()=>stool(x,z+2.6),x,0,z+2.6,Math.PI); pendant(x,z+.4); }
       cyl(.6,.35,.35,iw/2-1,2.99,z+.6,MAT.brassHi); });
-    footprint(g2,-iw/2-.3,2+3.8,iw/2+.3,2+3.8+3.4); }
+    footprint(g2,-iw/2-.3,2+3.8,iw/2+.3,2+3.8+3.4); rec('island',g2,{iw,z:2+3.8+1.25}); }
   const [cx,cz]=[(rm.r[0]+rm.r[2])/2,(rm.r[1]+rm.r[3])/2]; warm(cx,6,cz,.45,16);
 }
 function furnishBath(rm,E){
   const s=best(E,'tall',4)||best(E,'low',4); if(!s) return;
   const vl=Math.min(5,s.L-.6);
   const g=wallFrame(s.e,s.t,0,()=>{ counter(0,.9,vl,1.8); box(vl-.6,2.6,.06,0,4.2,.04,MAT.mirror,{cast:false}); cyl(.15,.12,.5,vl/2-.5,3,.6,MAT.ceramic); });
-  footprint(g,-vl/2,0,vl/2,1.8); HERO[ROOMI]=toWorld(g,0,1);
+  footprint(g,-vl/2,0,vl/2,1.8); HERO[ROOMI]=toWorld(g,0,1); rec('vanity',g,{vl});
   const t=best(E,'tall',3,[s.e])||best(E,'low',3,[s.e]);
-  if(t){ const g2=wallFrame(t.e,t.t,0,()=>{ box(1.4,1.4,2,0,0,1.3,MAT.white,{round:.4}); box(1.6,1.6,.6,0,1.4,.35,MAT.white,{round:.15}); }); footprint(g2,-.8,0,.8,2.3); }
+  if(t){ const g2=wallFrame(t.e,t.t,0,()=>{ box(1.4,1.4,2,0,0,1.3,MAT.white,{round:.4}); box(1.6,1.6,.6,0,1.4,.35,MAT.white,{round:.15}); }); footprint(g2,-.8,0,.8,2.3); rec('wc',g2,{}); }
   const big=best(E,'tall',6.5,[s.e,t&&t.e].filter(Boolean));
-  if(big&&big.e.depth>=6){ const g3=wallFrame(big.e,big.t,0,()=>box(5.6,1.8,2.6,0,0,1.35,MAT.white,{round:.45})); const r3=footprint(g3,-2.8,0,2.8,2.7,false); if(!free(r3)){ g3.removeFromParent(); OCC.pop(); } else coll(...r3); }
+  if(big&&big.e.depth>=6){ const g3=wallFrame(big.e,big.t,0,()=>box(5.6,1.8,2.6,0,0,1.35,MAT.white,{round:.45})); const r3=footprint(g3,-2.8,0,2.8,2.7,false); if(!free(r3)){ g3.removeFromParent(); OCC.pop(); } else { coll(...r3); rec('shower',g3,{}); } }
 }
 function furnishPooja(rm,E){
   const s=best(E,'tall',3.5)||best(E,'low',3.5); if(!s) return;
@@ -140,11 +144,11 @@ function furnishPooja(rm,E){
     for(let i=0;i<14;i++){ const t=i/13, x=-1.7+t*3.4, y=6.55-Math.sin(t*Math.PI)*.55; const m=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),i%3?MAT.marigold:M(0xd6332a)); m.position.set(x,y,1.57); CUR.add(m); }
     const r=new THREE.Mesh(new THREE.CircleGeometry(1.2,40),MAT.rangoli); r.rotation.x=-Math.PI/2; r.position.set(0,.035,3.2); r.renderOrder=2; CUR.add(r);
   });
-  footprint(g,-1.8,0,1.8,1.7); MANDIR=toWorld(g,0,1.4); HERO[ROOMI]=toWorld(g,0,.8);
+  footprint(g,-1.8,0,1.8,1.7); MANDIR=toWorld(g,0,1.4); HERO[ROOMI]=toWorld(g,0,.8); rec('mandir',g,{});
 }
 function furnishEntry(rm,E){
   const s=best(E,'tall',4); const [cx,cz]=[(rm.r[0]+rm.r[2])/2,(rm.r[1]+rm.r[3])/2];
-  if(s){ const g=wallFrame(s.e,s.t,0,()=>{ box(4,2.6,1.2,0,0,.6,MAT.walnut); HERO[ROOMI]=toWorld(CUR,0,.6); frameArt(0,4.3,.08,3,2.4,true,MAT.pichwai); swap('ceramic_vase_01',1.5,()=>cyl(.28,.2,1.1,1.2,2.6,.6,MAT.ceramic),1.2,2.6,.6,0); }); footprint(g,-2,0,2,1.2); }
+  if(s){ const g=wallFrame(s.e,s.t,0,()=>{ box(4,2.6,1.2,0,0,.6,MAT.walnut); HERO[ROOMI]=toWorld(CUR,0,.6); frameArt(0,4.3,.08,3,2.4,true,MAT.pichwai); swap('ceramic_vase_01',1.5,()=>cyl(.28,.2,1.1,1.2,2.6,.6,MAT.ceramic),1.2,2.6,.6,0); }); footprint(g,-2,0,2,1.2); rec('console',g,{}); }
   if(free([cx-1.4,cz-1.4,cx+1.4,cz+1.4])||true){ const r=new THREE.Mesh(new THREE.CircleGeometry(1.4,40),MAT.rangoli); r.rotation.x=-Math.PI/2; r.position.set(cx,.035,cz); r.renderOrder=2; scene.add(r); }
   if(!MANDIR){ const p=best(E,'tall',3.6,[s&&s.e].filter(Boolean)); if(p){ const g=wallFrame(p.e,p.t,0,()=>{ box(3.6,2.7,1.7,0,0,.85,MAT.teak); box(3.6,3.4,1.5,0,3.2,.75,MAT.teakDark); box(3.1,2.9,.06,0,3.45,1.52,MAT.jaali,{cast:false}); }); footprint(g,-1.8,0,1.8,1.7); MANDIR=toWorld(g,0,1.4); } }
 }
@@ -157,20 +161,20 @@ function furnishOutdoor(rm,E){
       for(const sx of [-2.9,2.9]) for(const sz of [-1.1,1.1]){ const l=box(.3,8.4,.3,sx,0,sz,MAT.teak); l.rotation.x=sz>0?-.13:.13; }
       box(6.4,.35,.35,0,8,0,MAT.teak);
       for(const cxx of [-2.1,2.1]) for(const czz of [-.4,.4]){ const c=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,6.4,6),MAT.brass); c.position.set(cxx,4.8,czz); CUR.add(c); } });
-    footprint(g,-3.1,-1.4,3.1,1.4); HERO[ROOMI]=[g.position.x,g.position.z];
+    footprint(g,-3.1,-1.4,3.1,1.4); HERO[ROOMI]=[g.position.x,g.position.z]; rec('jhoola',g,{}); rec('patio_set',null,{x:cx+(alongX?w*.25:0),z:cz+(alongX?0:d*.25)});
     MODEL_JOBS.push(['','outdoor_table_chair_set_01',null,cx+(alongX?w*.25:0),0,cz+(alongX?0:d*.25),0,1]);
   }
   corners(rm,['potted_plant_01','potted_plant_02'],1.4);
   const tz=[x1-2,z1-2]; box(1.8,1.8,1.8,tz[0],0,tz[1],MAT.terracotta,{round:.06}); { const t=new THREE.Mesh(blob(.8,7),MAT.leaf2); t.position.set(tz[0],2.6,tz[1]); scene.add(t); }
 }
 function furnishGarage(rm){ const [x0,z0,x1,z1]=rm.r, w=x1-x0, d=z1-z0; const n=Math.max(1,Math.min(2,Math.floor((w)/9))); for(let i=0;i<n;i++) car(x0+w*(i+.5)/n,(z0+z1)/2,i?MAT.carB:MAT.carA); }
-function furnishUtility(rm,E){ const s=best(E,'tall',3.5)||best(E,'low',3.5); if(!s) return; const g=wallFrame(s.e,s.t,0,()=>{ box(2.3,2.9,2.2,-1,0,1.1,MAT.white,{round:.1}); cyl(.7,.7,.05,-1,1.6,2.22,MAT.black); box(2,.9,1.8,1.4,2,.9,MAT.steel); }); footprint(g,-2.2,0,2.4,2.3); }
-function furnishPassage(rm,E){ const [x0,z0,x1,z1]=rm.r, alongX=(x1-x0)>=(z1-z0); plane(x0+.8,z0+.8,x1-.8,z1-.8,.03,M(0xffffff,{map:rep(TEX.dhurrie,alongX?3:.6,alongX?.6:3),bumpMap:TEX.fabric,bumpScale:.02,roughness:1}));
-  const s=best(E,'tall',4); if(s) wallFrame(s.e,s.t,0,()=>frameArt(0,4.4,.08,3,2.4,true,MAT.art3)); }
-function furnishStudy(rm,E){ const d=best(E,'low',4)||best(E,'tall',4); if(!d) return; const g=wallFrame(d.e,d.t,0,()=>{ box(5,2.5,2,0,0,1,MAT.oak); deskProps(0,2.5,.8,true); chair(0,2.6,0); }); footprint(g,-2.5,0,2.5,2); }
+function furnishUtility(rm,E){ const s=best(E,'tall',3.5)||best(E,'low',3.5); if(!s) return; const g=wallFrame(s.e,s.t,0,()=>{ box(2.3,2.9,2.2,-1,0,1.1,MAT.white,{round:.1}); cyl(.7,.7,.05,-1,1.6,2.22,MAT.black); box(2,.9,1.8,1.4,2,.9,MAT.steel); }); footprint(g,-2.2,0,2.4,2.3); rec('laundry',g,{}); }
+function furnishPassage(rm,E){ const [x0,z0,x1,z1]=rm.r, alongX=(x1-x0)>=(z1-z0); plane(x0+.8,z0+.8,x1-.8,z1-.8,.03,M(0xffffff,{map:rep(TEX.dhurrie,alongX?3:.6,alongX?.6:3),bumpMap:TEX.fabric,bumpScale:.02,roughness:1})); rec('runner',null,{x:x0,z:z0,x1,z1});
+  const s=best(E,'tall',4); if(s) rec('art',wallFrame(s.e,s.t,0,()=>frameArt(0,4.4,.08,3,2.4,true,MAT.art3)),{}); }
+function furnishStudy(rm,E){ const d=best(E,'low',4)||best(E,'tall',4); if(!d) return; const g=wallFrame(d.e,d.t,0,()=>{ box(5,2.5,2,0,0,1,MAT.oak); deskProps(0,2.5,.8,true); chair(0,2.6,0); }); footprint(g,-2.5,0,2.5,2); rec('desk',g,{}); }
 function corners(rm,models,inset=1.3){ const [x0,z0,x1,z1]=rm.r; let k=0;
   [[x0+inset,z0+inset],[x1-inset,z1-inset],[x1-inset,z0+inset],[x0+inset,z1-inset]].forEach(([x,z])=>{ if(k>=2) return; const r=[x-.8,z-.8,x+.8,z+.8]; if(!free(r)) return;
-    const tag='m'+(++TAGN); tagged(tag,()=>plant(x,z,.9)); MODEL_JOBS.push([tag,models[k%models.length],null,x,0,z,k*1.3,.9]); OCC.push(r); coll(...r); k++; }); }
+    const tag='m'+(++TAGN); tagged(tag,()=>plant(x,z,.9)); MODEL_JOBS.push([tag,models[k%models.length],null,x,0,z,k*1.3,.9]); OCC.push(r); coll(...r); rec('plant',null,{x,z,rot:k*1.3}); k++; }); }
 function curtainsFor(rm,E){ E.forEach(e=>e.ops.filter(o=>o.t==='window'||o.t==='glass').forEach(o=>{
   for(const [p,dir] of [[o.a,-1],[o.b,1]]){ const t=p+dir*.75; if(t<e.a+.3||t>e.b-.3) continue;
     const x=e.horiz?t:e.f+e.n[0]*(T/2+.2), z=e.horiz?e.f+e.n[1]*(T/2+.2):t; curtain(x,z,e.horiz); } })); }

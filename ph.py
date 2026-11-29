@@ -36,7 +36,8 @@ def blender_bin():
 ASSETS_TEX = ['marble_01', 'clay_plaster', 'oak_veneer_01', 'oak_veneer_02']
 ASSETS_HDRI = 'kloofendal_48d_partly_cloudy_puresky'
 ASSETS_MODELS = ['mid_century_lounge_chair', 'ArmChair_01', 'coffee_table_round_01', 'modern_wooden_cabinet', 'potted_plant_04',
-                 'potted_plant_02', 'brass_vase_02', 'ceramic_vase_03', 'Ottoman_01', 'Shelf_01', 'sofa_03', 'Sofa_01']
+                 'potted_plant_02', 'potted_plant_01', 'brass_vase_02', 'ceramic_vase_03', 'Ottoman_01', 'Shelf_01', 'sofa_03', 'Sofa_01',
+                 'ceiling_fan', 'brass_diya_lantern', 'dining_chair_02', 'desk_lamp_arm_01', 'modern_coffee_table_01', 'bar_chair_round_01', 'outdoor_table_chair_set_01']
 
 def fetch_assets():
     import urllib.request
@@ -176,13 +177,17 @@ def export_house(d):
     out = d / 'blender' / 'house.glb'; out.parent.mkdir(exist_ok=True)
     if out.exists(): out.unlink()
     ch = next((c for c in CHROME if c and pathlib.Path(c).exists()), None) or die('Chrome or Chromium is needed to export the furnished house')
-    srv = subprocess.Popen([sys.executable, str(ROOT / 'tools/mv_server.py'), str(out.parent), '8768'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    web = subprocess.Popen([sys.executable, '-m', 'http.server', '8791', '--bind', '127.0.0.1'], cwd=d / 'site', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    import socket
+    def port():
+        with socket.socket() as so: so.bind(('127.0.0.1', 0)); return so.getsockname()[1]
+    cap, webp = port(), port()
+    srv = subprocess.Popen([sys.executable, str(ROOT / 'tools/mv_server.py'), str(out.parent), str(cap)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    web = subprocess.Popen([sys.executable, '-m', 'http.server', str(webp), '--bind', '127.0.0.1'], cwd=d / 'site', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
     br = subprocess.Popen([ch, '--headless=new', '--use-angle=metal', '--enable-unsafe-swiftshader', f'--user-data-dir={d / ".chrome"}',
-                           '--window-size=1280,800', 'http://127.0.0.1:8791/index.html?export=1'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                           '--window-size=1280,800', f'http://127.0.0.1:{webp}/index.html?export={cap}'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     say('exporting the furnished house (headless Chrome)…')
-    for _ in range(90):
+    for _ in range(180):
         if out.exists() and out.stat().st_size > 1000: break
         time.sleep(2)
     for p in (br, web, srv): p.terminate()

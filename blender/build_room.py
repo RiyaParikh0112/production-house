@@ -287,7 +287,9 @@ def import_furniture(glb):
     print('engine furniture kept', kept)
 
 HAND = ROOM == 'living' and '--generic' not in argv
-if not HAND and (PROJ / 'blender' / 'house.glb').exists(): import_furniture(PROJ / 'blender' / 'house.glb')
+exec((HERE / 'furnish_lib.py').read_text(), globals())
+if not HAND and (PROJ / 'blender' / 'layout.json').exists(): furnish_from_layout(PROJ / 'blender' / 'layout.json')   # full-quality sets
+elif not HAND and (PROJ / 'blender' / 'house.glb').exists(): import_furniture(PROJ / 'blender' / 'house.glb')    # fallback: the tour's own meshes
 if HAND:
     box('rug', (21.5, 0.0, 25.0), (33.5, 0.04, 35.0), RUG)
     curved_sofa(32.0, 30.0)                                      # curved boucle sofa wrapping the table, open to the media wall
@@ -318,8 +320,17 @@ if HAND:
 vf = PROJ / 'multiview' / f'{ROOM}_views.json'
 if vf.exists(): v = json.loads(vf.read_text())[int(opt('--view', 0))]
 else:                                                   # no photo camera: stand in a corner of the room, look at its centre
-    rr = next(r for r in P['rooms'] if r['name'].lower().replace(' ', '_') == ROOM)['r']; ins = min(2.2, (rr[2] - rr[0]) / 4, (rr[3] - rr[1]) / 4)
-    px, pz = rr[0] + ins, rr[1] + ins; cx, cz = (rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2; yaw = math.atan2(-(cx - px), -(cz - pz))
+    rm_ = next(r for r in P['rooms'] if r['name'].lower().replace(' ', '_') == ROOM); rr = rm_['r']; ins = min(2.2, (rr[2] - rr[0]) / 4, (rr[3] - rr[1]) / 4)
+    cx, cz = (rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2; hx, hz = cx, cz
+    lf = PROJ / 'blender' / 'layout.json'                     # look at the room's main set, from the corner farthest from it
+    if lf.exists():
+        HERO_KINDS = ['bed', 'living', 'kitchen', 'vanity', 'dining', 'mandir', 'console', 'jhoola', 'desk', 'laundry']
+        sets = [e for e in json.loads(lf.read_text()) if e.get('room') == rm_['name'] and e['kind'] in HERO_KINDS]
+        if sets:
+            e = min(sets, key=lambda e: HERO_KINDS.index(e['kind'])); d_ = 2.5 if e['kind'] != 'dining' else 0
+            hx, hz = e['x'] + math.sin(e['rot']) * d_, e['z'] + math.cos(e['rot']) * d_
+    corners_ = [(rr[0] + ins, rr[1] + ins), (rr[2] - ins, rr[1] + ins), (rr[0] + ins, rr[3] - ins), (rr[2] - ins, rr[3] - ins)]
+    px, pz = max(corners_, key=lambda c: (c[0] - hx) ** 2 + (c[1] - hz) ** 2); yaw = math.atan2(-(hx - px), -(hz - pz))
     q = Quaternion((0, 1, 0), yaw) @ Quaternion((1, 0, 0), -.12)
     v = {'x': px, 'z': pz, 'yaw': yaw, 'pitch': -.12, 'cam': {'pos': [px, 5.3, pz], 'quat': [q.x, q.y, q.z, q.w], 'fov': 68}}
 qx, qy, qz, qw = v['cam']['quat']; Rt = Quaternion((qw, qx, qy, qz)).to_matrix()
