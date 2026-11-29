@@ -169,7 +169,7 @@ for r in P['rooms']:
     if r.get('outdoor'): continue
     x0, z0, x1, z1 = r['r']; wm, dm = (x1 - x0) * FT, (z1 - z0) * FT
     al = bpy.data.lights.new('room', 'AREA'); al.shape = 'RECTANGLE'; al.size = wm * .6; al.size_y = dm * .6
-    al.energy = wm * dm * (1.5 if r['name'].lower().replace(' ', '_') == ROOM else 10); al.color = (1, .8, .58)
+    al.energy = wm * dm * (1.5 if r['name'].lower().replace(' ', '_') == ROOM else (3 if ROOM == 'all' else 10)); al.color = (1, .8, .58)
     ao = bpy.data.objects.new('room_light', al); bpy.context.collection.objects.link(ao); ao.location = W((x0 + x1) / 2, (z0 + z1) / 2, H - .4)
 
 # ---------- furniture (living room layout) ----------
@@ -318,7 +318,9 @@ if HAND:
 
 # ---------- camera from the approved photo's viewpoint ----------
 vf = PROJ / 'multiview' / f'{ROOM}_views.json'
-if vf.exists(): v = json.loads(vf.read_text())[int(opt('--view', 0))]
+ROOM_NAMES = [r['name'].lower().replace(' ', '_') for r in P['rooms']]
+if ROOM not in ROOM_NAMES: v = None                     # whole house: no camera needed
+elif vf.exists(): v = json.loads(vf.read_text())[int(opt('--view', 0))]
 else:                                                   # no photo camera: stand in a corner of the room, look at its centre
     rm_ = next(r for r in P['rooms'] if r['name'].lower().replace(' ', '_') == ROOM); rr = rm_['r']; ins = min(2.2, (rr[2] - rr[0]) / 4, (rr[3] - rr[1]) / 4)
     cx, cz = (rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2; hx, hz = cx, cz
@@ -333,6 +335,9 @@ else:                                                   # no photo camera: stand
     px, pz = max(corners_, key=lambda c: (c[0] - hx) ** 2 + (c[1] - hz) ** 2); yaw = math.atan2(-(hx - px), -(hz - pz))
     q = Quaternion((0, 1, 0), yaw) @ Quaternion((1, 0, 0), -.12)
     v = {'x': px, 'z': pz, 'yaw': yaw, 'pitch': -.12, 'cam': {'pos': [px, 5.3, pz], 'quat': [q.x, q.y, q.z, q.w], 'fov': 68}}
+if v is None:
+    if opt('--save'): bpy.ops.wm.save_as_mainfile(filepath=str(pathlib.Path(opt('--save')).resolve()))
+    sys.exit(0)
 qx, qy, qz, qw = v['cam']['quat']; Rt = Quaternion((qw, qx, qy, qz)).to_matrix()
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 cam = bpy.data.cameras.new('cam'); cam.sensor_fit = 'VERTICAL'; cam.angle_y = math.radians(v['cam']['fov'])

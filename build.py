@@ -90,7 +90,8 @@ def build(pdir: Path):
     tail = sub1(tail, "  requestAnimationFrame(frame);\n}", "}")
     i = tail.rfind("requestAnimationFrame(frame);")
     worlds = pdir / 'site' / 'worlds'
-    baked = sorted(p.name[:-10] for p in worlds.glob('*_baked.glb')) if worlds.exists() else []
+    if (worlds / 'house.glb').exists(): shutil.copy(ENG / 'house.html', pdir / 'site' / 'house.html')
+    baked = ['__house__'] if (worlds / 'house.glb').exists() else (sorted(p.name[:-10] for p in worlds.glob('*_baked.glb')) if worlds.exists() else [])
     if baked:
         names = {r['name'].lower().replace(' ', '_'): r['name'] for r in rooms}
         shutil.copy(ENG / 'baked.html', pdir / 'site' / 'baked.html')

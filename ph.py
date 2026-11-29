@@ -7,7 +7,7 @@
   ph check <name>            check project.json (walls, openings, rooms) and list problems
   ph build <name>            build the walkable tour (phone, laptop, VR) into projects/<name>/site/
   ph photos <name> [--redo]  an editorial photo of every room (Codex image generation)
-  ph bake <name> [room|all]  realistic rooms: Blender builds the house, bakes the light, exports GLB
+  ph bake <name>             realistic walkthrough of the whole house (one lightmap bake, ~3-4 min)
   ph film <name>             30 s film (16:9 and 9:16) from the tour and the room photos
   ph advise <name> [--ai]    architect review: NBC 2016 sizes, window ratios, daylight factor, ventilation (+ AI recommendations)
   ph serve [port]            serve projects/ on http://127.0.0.1:<port>/
@@ -33,7 +33,8 @@ def blender_bin():
         if c and pathlib.Path(c).exists(): return str(c)
 
 # ---------------- doctor ----------------
-ASSETS_TEX = ['marble_01', 'clay_plaster', 'oak_veneer_01', 'oak_veneer_02']
+ASSETS_TEX = ['marble_01', 'clay_plaster', 'oak_veneer_01', 'oak_veneer_02', 'teak_veneer', 'walnut_veneer', 'wool_boucle', 'rough_linen',
+              'velour_velvet', 'herringbone_parquet', 'terrazzo_tiles', 'marble_tiles']
 ASSETS_HDRI = 'kloofendal_48d_partly_cloudy_puresky'
 ASSETS_MODELS = ['mid_century_lounge_chair', 'ArmChair_01', 'coffee_table_round_01', 'modern_wooden_cabinet', 'potted_plant_04',
                  'potted_plant_02', 'potted_plant_01', 'brass_vase_02', 'ceramic_vase_03', 'Ottoman_01', 'Shelf_01', 'sofa_03', 'Sofa_01',
@@ -174,6 +175,7 @@ CHROME = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Appl
 def export_house(d):
     """Open the built tour in headless Chrome with ?export=1; it posts the auto-furnished house as blender/house.glb."""
     import time, http.server, threading
+    subprocess.run([sys.executable, str(ROOT / 'build.py'), str(d)], check=True, capture_output=True)   # the page must carry the current engine
     out = d / 'blender' / 'house.glb'; out.parent.mkdir(exist_ok=True)
     if out.exists(): out.unlink()
     ch = next((c for c in CHROME if c and pathlib.Path(c).exists()), None) or die('Chrome or Chromium is needed to export the furnished house')
@@ -196,7 +198,28 @@ def export_house(d):
     say(f'✓ house.glb {out.stat().st_size // 1_000_000} MB')
 
 def bake(args):
-    d = pdir(args[0]); room = args[1] if len(args) > 1 else 'all'; B = blender_bin() or die('Blender not found (ph doctor)')
+    """Realistic walkthrough of the whole house: export the furnished layout, build it in Blender, bake ONE lightmap
+    for every room (light only, denoised), compress, and install the viewer. About 3-4 minutes per house on an M-series Mac.
+    `ph bake <name> --per-room [room|all]` keeps the older per-room colour bake."""
+    import time
+    d = pdir(args[0]); B = blender_bin() or die('Blender not found (ph doctor)'); t0 = time.time()
+    if '--per-room' in args: return bake_per_room(args)
+    W_ = d / 'site' / 'worlds'; W_.mkdir(parents=True, exist_ok=True); (d / 'blender').mkdir(exist_ok=True)
+    export_house(d)
+    run([B, '-b', '-P', 'blender/build_room.py', '--', d, 'all', '--save', d / 'blender' / 'house.blend'])
+    run([B, '-b', d / 'blender' / 'house.blend', '-P', 'blender/lightmap_house.py', '--', d, '--size', 4096, '--samples', 48])
+    (W_ / 'house.glb').replace(W_ / 'house_full.glb')
+    run(['npx', 'gltf-transform', 'optimize', W_ / 'house_full.glb', W_ / 'house.glb', '--compress', 'meshopt', '--texture-compress', 'webp',
+         '--texture-size', '1024', '--simplify', 'false', '--prune-attributes', 'false'])
+    run(['node', '-e', f"import('sharp').then(async ({{default:s}})=>{{await s('{W_ / 'house_lightmap.png'}').resize(2048).webp({{quality:88}}).toFile('{W_ / 'house_lightmap.webp'}')}})"])
+    for f in ('house_full.glb', 'house_lightmap.png', 'house_lightmap_raw.png'): (W_ / f).unlink(missing_ok=True)
+    if not (W_ / 'sky.jpg').exists(): shutil.copy(ROOT / 'examples/kesar-villa/site/worlds/sky.jpg', W_ / 'sky.jpg')
+    run([sys.executable, 'build.py', d])
+    mb = sum(f.stat().st_size for f in W_.glob('house*')) / 1e6
+    say(f'✓ realistic walkthrough: {d}/site/house.html  ({mb:.1f} MB, {time.time()-t0:.0f}s)')
+
+def bake_per_room(args):
+    d = pdir(args[0]); room = next((a for a in args[1:] if not a.startswith('--')), 'all'); B = blender_bin()
     P = json.loads((d / 'project.json').read_text())
     rooms = [r['name'].lower().replace(' ', '_') for r in P['rooms'] if not r.get('outdoor')] if room == 'all' else [room]
     (d / 'blender').mkdir(exist_ok=True); (d / 'site/worlds').mkdir(parents=True, exist_ok=True)
