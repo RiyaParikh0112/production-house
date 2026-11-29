@@ -1,6 +1,6 @@
 # Product Marketing Context
 
-**Document version:** v2
+**Document version:** v3
 **Last updated:** 2026-11-29
 
 ## Product Overview
@@ -8,8 +8,8 @@
 **One-liner:** Turn a floor plan into a home your client can walk through on their phone, in a day, before a single wall goes up.
 **What it does:** An architect drops in a floor plan, a mood board and a short brief. Production House reads the drawing, furnishes every room, and produces a realistic walkable 3D home, magazine-style room photos, a 30-second film, a VR version for Meta Quest and Apple Vision Pro, and an NBC 2016 review of room sizes, light and ventilation. Everything is shared as one link.
 **Product category:** Architectural visualisation / client presentation tool (how people search: "3D walkthrough from floor plan", "interior visualisation", "virtual tour for architects").
-**Product type:** Open-source tool (MIT), run locally or with Claude Code; done-for-you service on top.
-**Business model:** Free and open source to run yourself. Paid done-for-you: we build the walkthrough, photos and film for a project (price to be set; working anchor ₹10–20k per project vs ₹30–50k for 10 outsourced renders).
+**Product type:** Open-source tool (MIT), run locally or with Claude Code. No paid service.
+**Business model:** Free and open source. Not sold as a service; no contact or done-for-you offer.
 
 ## Target Audience
 **Target companies:** Independent architects and small studios (1–15 people) and interior designers in India; residential projects (villas, bungalows, 2–4 BHK flats). Second: builders' sales teams for pre-launch flats.
@@ -118,7 +118,7 @@
 
 ## Goals
 **Business goal:** First 10 architects using it on live projects; first paid done-for-you projects.
-**Conversion action:** "Send us your plan" (done-for-you trial) and "Run it yourself" (GitHub).
+**Conversion action:** Get the code (GitHub); secondary: walk the demo house.
 **Current metrics:** Pre-launch.
 
 ## Learnings
@@ -131,5 +131,6 @@
 
 ## Changelog
 *Newest first.*
+- v3 (2026-11-29) — Open source only: removed the done-for-you service, contact and pricing; the main action is Get the code.
 - v2 (2026-11-29) — Named the product Pravesh; added the architect-voice learning after the founder called v1 copy AI slop.
 - v1 (2026-11-29) — Initial context, auto-drafted from the repo, the demo runs and the founder's direction.
