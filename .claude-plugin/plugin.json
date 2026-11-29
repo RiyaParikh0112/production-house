@@ -1,0 +1,8 @@
+{
+  "name": "production-house",
+  "version": "0.2.0",
+  "description": "Floor plan in: walkable 3D home, magazine-style room photos, realistic baked rooms, a 30 s film and VR (Quest, Vision Pro) out. Includes architect knowledge skills: India NBC/ECBC/DCR codes, daylighting, sustainability, accessibility, fire safety and calculators.",
+  "author": { "name": "Production House" },
+  "license": "MIT",
+  "keywords": ["architecture", "archviz", "floor-plan", "3d-tour", "webxr", "vision-pro", "blender", "india"]
+}

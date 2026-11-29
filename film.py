@@ -43,6 +43,18 @@ window.FILM = {
   freeCorners(i,ins){ const [x0,z0,x1,z1]=ROOMS[i].r; ins=ins||2.2; return [[x0+ins,z0+ins],[x1-ins,z0+ins],[x0+ins,z1-ins],[x1-ins,z1-ins],[(x0+x1)/2,z0+ins],[(x0+x1)/2,z1-ins],[x0+ins,(z0+z1)/2],[x1-ins,(z0+z1)/2]].filter(([x,z])=>!blocked(x,z)&&roomAt(x,z)===i); },
   async save(name){ const r=await fetch('http://127.0.0.1:8767/save?name='+name,{method:'POST',body:canvas.toDataURL('image/jpeg',.9)}); return r.status; }
 };
+// ?auto=room1,room2,... : capture the opening rise and a move into each room, then post done.jpg
+if(/[?&]auto=/.test(location.search)) (async()=>{
+  await new Promise(r=>setTimeout(r,9000)); const F=window.FILM; F.start(1800,1200);
+  const pad=n=>String(n).padStart(4,'0'), ease=t=>1-Math.pow(1-t,3), dt=1/30;
+  const want=decodeURIComponent(location.search.match(/auto=([^&]*)/)[1]).split(',');
+  for(let f=0;f<120;f++){ F.rise(f/119,-1.25,-.55); F.draw(dt); await F.save(`rise_${pad(f)}.jpg`); }
+  for(const slug of want){ const i=F.ROOMS.findIndex(r=>r.name.toLowerCase().replace(/[^a-z0-9]+/g,'_')===slug); if(i<0) continue;
+    const p=F.pose(i), fx=-Math.sin(p.yaw), fz=-Math.cos(p.yaw), [x0,z0,x1,z1]=F.ROOMS[i].r, small=(x1-x0)*(z1-z0)<120;
+    let d=small?1.2:3.5; while(d>.4 && F.blocked(p.x+fx*d,p.z+fz*d)) d-=.4;
+    for(let f=0;f<39;f++){ const k=1-ease(f/38); F.at(p.x+fx*d*k,p.z+fz*d*k,p.yaw+.1*k,p.pitch); F.draw(dt); await F.save(`${slug}_${pad(f)}.jpg`); } }
+  await F.save('done.jpg');
+})();
 """
 marker = "renderer.setAnimationLoop(frame);"
 i = html.rfind(marker)

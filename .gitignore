@@ -12,3 +12,7 @@ projects/*/multiview/
 projects/*/sharp_*/
 _preview.html
 _film.html
+blender/tex
+blender/models
+tools/Blender.app
+projects/

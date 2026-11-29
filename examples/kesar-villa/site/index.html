@@ -1,3 +1,6 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kesar Villa Walkthrough</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1147,6 +1150,14 @@ renderer.xr.addEventListener('sessionstart',()=>{
   vrPlace(roomIdx>=0?roomIdx:0);
   rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0);
   document.body.classList.add('in-vr'); audioMode();
+  // Vision Pro has no sticks: gaze + pinch (or a controller trigger) on the floor teleports there, walls and furniture permitting
+  renderer.xr.getSession().addEventListener('select', e=>{
+    const pose=e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace()); if(!pose) return;
+    const m=new THREE.Matrix4().fromArray(pose.transform.matrix), o=new THREE.Vector3().setFromMatrixPosition(m).applyMatrix4(rig.matrixWorld);
+    const d=new THREE.Vector3(0,0,-1).transformDirection(m).transformDirection(rig.matrixWorld);
+    if(d.y>-0.05) return; const t=-o.y/d.y, tx=o.x+d.x*t, tz=o.z+d.z*t;
+    if(blocked(tx,tz)) return; const h=vrHead(); rig.position.x+=tx-h.x; rig.position.z+=tz-h.z; stepSound();
+  });
 });
 renderer.xr.addEventListener('sessionend',()=>{
   const h=vrHead(); scene.add(camera); pos.set(h.x,h.z); yaw=rig.rotation.y; pitch=-.06;
@@ -1166,7 +1177,7 @@ async function enterVR(){
   const intro=$('#introPhotos'); if(intro){ const b=mk('btn btn-ghost','View in VR'); b.id='introVR'; intro.after(b); }
 })();
 
-const BAKED=[];
+const BAKED=["living"];
 /* ---------- baked rooms: rooms with a Blender light bake open in baked.html (true 3D, baked light, VR) ---------- */
 (()=>{
   if(!BAKED.length) return;
@@ -1176,6 +1187,23 @@ const BAKED=[];
   b.onclick=()=>{ const i=curRoom>=0?curRoom:roomIdx; location.href=`baked.html?r=${slug(i)}`; };
   $('#photoBtn').parentElement.appendChild(b);
   setInterval(()=>{ const i=curRoom>=0?curRoom:roomIdx; b.hidden=!(mode==='walk'&&i>=0&&BAKED.includes(slug(i))); },400);
+})();
+
+/* ---------- export (?export=1): send the furnished house to the local capture server as house.glb for Blender ---------- */
+Object.entries(MAT).forEach(([k,m])=>{ if(m && !m.name) m.name=k; });
+[[MAT_AO,'ao'],[MAT_AO_CEIL,'ao'],[MAT_BLOB,'ao'],[MAT_DOWN,'downlight']].forEach(([m,n])=>m.name=n);
+if(/[?&]export=1/.test(location.search)) (async()=>{
+  const st=document.createElement('div'); st.id='exportState'; st.textContent='exporting'; document.body.appendChild(st);
+  try{
+    await new Promise(r=>setTimeout(r,9000));                        // let the models (Poly Haven swaps) load
+    riseT=1; riseE=1; rise.scale.y=1; dollHide.forEach(o=>o.visible=true);
+    const { GLTFExporter } = await import('three/addons/exporters/GLTFExporter.js');
+    const keep=[]; rise.traverse(o=>{ if(o.isMesh && o.material && /^(ao|downlight)$/.test(o.material.name||'')){ keep.push(o); o.visible=false; } });
+    const glb=await new GLTFExporter().parseAsync(rise,{binary:true,onlyVisible:true,maxTextureSize:1024});
+    const b64=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(new Blob([glb])); });
+    const res=await fetch('http://127.0.0.1:8768/save?name=house.glb',{method:'POST',body:b64});
+    st.textContent='exported '+res.status;
+  }catch(e){ st.textContent='export failed '+e; console.error(e); }
 })();
 
 renderer.setAnimationLoop(frame);

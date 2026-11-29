@@ -38,8 +38,9 @@ objs = [o for o in bpy.data.objects if inside(o) and not is_glass(o)]
 # context: the rest of the house (neighbouring rooms seen through doors), baked into its own lower-res texture
 ctx = [o for o in bpy.data.objects if o.type == 'MESH' and not inside(o) and not is_glass(o) and not o.name.startswith(('Plane', 'roof'))]
 furn = [o for o in objs if o.parent and o.parent.type == 'EMPTY']
-arch = [o for o in objs if o not in furn]
-print(f'bake set: {len(arch)} architecture, {len(furn)} furniture, {len(ctx)} context meshes')
+floor = [o for o in objs if o not in furn and o.name.startswith(('floor_', 'rug'))]
+arch = [o for o in objs if o not in furn and o not in floor]
+print(f'bake set: {len(floor)} floor, {len(arch)} architecture, {len(furn)} furniture, {len(ctx)} context meshes')
 
 def join(lst, name):
     bpy.ops.object.select_all(action='DESELECT')
@@ -53,7 +54,7 @@ def join(lst, name):
 
 targets = []
 CTX = int(opt('--ctx', 2048))
-for lst, name in ((arch, 'shell'), (furn, 'furniture'), (ctx, 'context')):
+for lst, name in ((floor, 'floor'), (arch, 'shell'), (furn, 'furniture'), (ctx, 'context')):
     if not lst: continue
     j = join(lst, name)
     uv = j.data.uv_layers.new(name='bake'); j.data.uv_layers.active = uv
@@ -62,7 +63,7 @@ for lst, name in ((arch, 'shell'), (furn, 'furniture'), (ctx, 'context')):
     bpy.ops.uv.pack_islands(margin=0.004)
     bpy.ops.object.mode_set(mode='OBJECT')
     sz = CTX if name == 'context' else SIZE
-    im = bpy.data.images.new(f'{name}_baked', sz, sz, alpha=False, float_buffer=False)
+    im = bpy.data.images.new(f'{name}_baked', sz, sz, alpha=False, float_buffer=True)   # HDR bake; scaled and tone-mapped in the viewer
     for slot in j.material_slots:
         m = slot.material
         if not m or not m.use_nodes: continue
@@ -82,6 +83,10 @@ for j, im in targets:
             for nd in slot.material.node_tree.nodes:
                 if nd.name.startswith('BAKE_TARGET') and nd.image == im: slot.material.node_tree.nodes.active = nd
     print('baking', j.name); bpy.ops.object.bake(type='COMBINED')
+    K = float(opt('--k', 0.5))                       # keep highlights under 1.0 in the 8-bit texture; the viewer multiplies back by 1/K
+    import numpy as np
+    px = np.empty(len(im.pixels), dtype=np.float32); im.pixels.foreach_get(px)
+    px = px.reshape(-1, 4); px[:, :3] *= K; px[:, 3] = 1.0; im.pixels.foreach_set(px.ravel()); im.update()
     p = OUT.parent / f'{OUT.stem}_{j.name}.png'; im.filepath_raw = str(p); im.file_format = 'PNG'; im.save(); print('saved', p)
 
 # swap to unlit materials that show the baked image on the 'bake' UV, then export only the baked meshes
@@ -100,3 +105,12 @@ for o in bpy.data.objects:
 bpy.ops.export_scene.gltf(filepath=str(OUT), export_format='GLB', use_selection=True, export_image_format='WEBP',
                           export_apply=True, export_yup=True)
 print('exported', OUT)
+
+# viewer settings for site/baked.html: start where the photo camera stood (or a corner), the room box, and exposure = 1/K
+vf = PROJ / 'multiview' / f'{ROOM}_views.json'
+if vf.exists(): v = json.loads(vf.read_text())[0]; start = {'x': v['x'], 'z': v['z'], 'yaw': v['yaw'], 'pitch': v['pitch'], 'eye': 5.3}
+else:
+    ins = min(2.2, (x1 - x0) / 4, (z1 - z0) / 4); px, pz = x0 + ins, z0 + ins
+    start = {'x': px, 'z': pz, 'yaw': math.atan2(-((x0 + x1) / 2 - px), -((z0 + z1) / 2 - pz)), 'pitch': -0.12, 'eye': 5.3}
+(OUT.parent / f'{ROOM}_baked.json').write_text(json.dumps({'start': start, 'rect': [x0, z0, x1, z1], 'exposure': round(1 / float(opt('--k', 0.5)), 3)}))
+print('wrote', OUT.parent / f'{ROOM}_baked.json')

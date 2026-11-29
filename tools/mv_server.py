@@ -25,7 +25,7 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         name = parse_qs(urlparse(self.path).query).get('name', [''])[0]
-        if not re.fullmatch(r'[A-Za-z0-9_\-]+\.(jpg|jpeg|png|webp|json)', name):
+        if not re.fullmatch(r'[A-Za-z0-9_\-]+\.(jpg|jpeg|png|webp|json|glb)', name):
             self.send_response(400); self._cors(); self.end_headers(); return
         body = self.rfile.read(int(self.headers.get('Content-Length', 0))).decode()
         data = body.encode() if name.endswith('.json') else base64.b64decode(body.split(',', 1)[1] if ',' in body else body)

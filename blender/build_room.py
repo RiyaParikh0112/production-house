@@ -158,11 +158,19 @@ box('roof', (BX0 - 3, H + .1, BZ0 - 3), (BX1 + 3, H + 1.2, BZ1 + 3), FRAME)
 wd = bpy.data.worlds.new('sky'); sc.world = wd; wd.use_nodes = True
 en = wd.node_tree.nodes.new('ShaderNodeTexEnvironment')
 en.image = bpy.data.images.load(str(TEX / 'kloofendal_48d_partly_cloudy_puresky_2k.hdr'))
-bg = wd.node_tree.nodes['Background']; bg.inputs['Strength'].default_value = 1.2
+bg = wd.node_tree.nodes['Background']; bg.inputs['Strength'].default_value = 0.7
 wd.node_tree.links.new(en.outputs['Color'], bg.inputs['Color'])
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 9.0; sun.angle = math.radians(1.2); sun.color = (1.0, 0.86, 0.68)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 8.0; sun.angle = math.radians(1.0); sun.color = (1.0, 0.74, 0.48)   # golden hour
 so = bpy.data.objects.new('sun', sun); bpy.context.collection.objects.link(so)
 so.rotation_euler = Vector((0.82, 0.48, -0.3)).normalized().to_track_quat('-Z', 'Y').to_euler()   # low sun from the south-west, through the south windows
+
+# ---------- warm ceiling light in every room (doorways glow, rooms never go black) ----------
+for r in P['rooms']:
+    if r.get('outdoor'): continue
+    x0, z0, x1, z1 = r['r']; wm, dm = (x1 - x0) * FT, (z1 - z0) * FT
+    al = bpy.data.lights.new('room', 'AREA'); al.shape = 'RECTANGLE'; al.size = wm * .6; al.size_y = dm * .6
+    al.energy = wm * dm * (1.5 if r['name'].lower().replace(' ', '_') == ROOM else 10); al.color = (1, .8, .58)
+    ao = bpy.data.objects.new('room_light', al); bpy.context.collection.objects.link(ao); ao.location = W((x0 + x1) / 2, (z0 + z1) / 2, H - .4)
 
 # ---------- furniture (living room layout) ----------
 def model(name, x, z, rot_deg=0, scale=1.0, y=0.0):
@@ -181,6 +189,46 @@ def bevelled(o, w=0.05):
     m = o.modifiers.new('bevel', 'BEVEL'); m.width = w; m.segments = 5; m.limit_method = 'NONE'
     for f in o.data.polygons: f.use_smooth = True
     return o
+
+def rbox(name, cx, cz, y0, y1, along, across, ang, mat, bev=.1):
+    """Box centred at (cx, cz) in plan, 'across' wide on its local x and 'along' long on local z, turned by ang (rad, plan)."""
+    o = box(name, (cx - across / 2, y0, cz - along / 2), (cx + across / 2, y1, cz + along / 2), mat)
+    o.rotation_euler = (0, 0, -ang); return bevelled(o, bev)
+
+def curved_sofa(cx, cz, R=6.0, span=72, n=20):
+    """A curved boucle sofa: soft segments along an arc that wraps the coffee table (open to the west)."""
+    ox = cx - R
+    for i in range(n):
+        th = math.radians(-span / 2 + span * i / (n - 1)); seg = R * math.radians(span) / (n - 1) * 1.9
+        c, s_ = math.cos(th), math.sin(th)
+        rbox('sofa_seat', ox + c * (R + .15), cz + s_ * (R + .15), .3, 1.45, seg, 3.0, th, FABRIC, .14)
+        rbox('sofa_back', ox + c * (R + 1.25), cz + s_ * (R + 1.25), 1.2, 2.75, seg, .95, th, FABRIC, .2)
+    for th_d, col in ((-20, (0.55, 0.2, 0.12)), (4, (0.78, 0.6, 0.4)), (24, (0.2, 0.24, 0.4))):
+        th = math.radians(th_d); c, s_ = math.cos(th), math.sin(th)
+        rbox('pillow', ox + c * (R + .65), cz + s_ * (R + .65), 1.45, 2.75, 1.6, .45, th, flat('pillow', col, 1.0), .14)
+    th = math.radians(-30); c, s_ = math.cos(th), math.sin(th)                 # a block-print throw over one end
+    rbox('throw', ox + c * (R + .3), cz + s_ * (R + .3), 1.45, 1.6, 1.4, 3.1, th, flat('throw', (0.42, 0.14, 0.09), 1.0), .05)
+    rbox('throw_fall', ox + c * (R - 1.25), cz + s_ * (R - 1.25), .45, 1.5, 1.4, .12, th, flat('throw', (0.42, 0.14, 0.09), 1.0), .04)
+
+def drum_table(cx, cz, r=1.9):
+    bpy.ops.mesh.primitive_cylinder_add(radius=r * FT, depth=1.25 * FT, vertices=64, location=W(cx, cz, .625))
+    o = bpy.context.object; o.data.materials.append(TEAK2); bevelled(o, .02)
+    for dx, dz, item in ((-.5, -.4, 'brass_vase_02'), (.6, .5, 'ceramic_vase_03')): model(item, cx + dx, cz + dz, y=1.25, scale=.8)
+    box('book', (cx - .2, 1.25, cz + .1), (cx + .9, 1.42, cz + .9), flat('book', (0.2, 0.3, 0.28), .8))
+    box('book2', (cx - .1, 1.42, cz + .2), (cx + .8, 1.55, cz + .85), flat('book', (0.85, 0.8, 0.7), .8))
+
+def niche_shelves(xw, z0, z1, side=-1):
+    """Built-in teak shelves set into a wall at x=xw (side -1: shelves stick out to -x), styled and lit."""
+    d = 1.3; x0, x1 = (xw - d, xw) if side < 0 else (xw, xw + d)
+    box('niche_back', (min(x0, x1), 0, z0), (max(x0, x1), 8, z1), TEAK2)
+    xs = (x0 + .05, x1 - .3) if side < 0 else (x0 + .3, x1 - .05)
+    for k, y in enumerate((1.6, 3.2, 4.8, 6.4)):
+        box('shelf', (xs[0], y, z0 + .1), (xs[1], y + .12, z1 - .1), TEAK)
+        st = bpy.data.lights.new('shelf', 'AREA'); st.energy = 6; st.size = (z1 - z0) * FT * .9; st.color = (1, .78, .5)
+        so_ = bpy.data.objects.new('shelf', st); bpy.context.collection.objects.link(so_); so_.location = W((xs[0] + xs[1]) / 2, (z0 + z1) / 2, y + 1.45)
+        cx = (xs[0] + xs[1]) / 2
+        if k % 2 == 0: model('ceramic_vase_03', cx, z0 + .9, y=y + .12, scale=.9); box('books', (cx - .35, y + .12, z1 - 1.6), (cx + .35, y + .95, z1 - .6), flat('books', (0.55, 0.42, 0.3), .8))
+        else: model('brass_vase_02', cx, z1 - .9, y=y + .12, scale=.9); box('books', (cx - .35, y + .12, z0 + .5), (cx + .35, y + .8, z0 + 1.3), flat('books', (0.25, 0.3, 0.42), .8))
 
 def sofa(cx, cz):
     """Curved boucle sofa from soft boxes: back on the east, seat facing west."""
@@ -211,9 +259,38 @@ def lantern(x, z, y=7.0, r=1.1):
     lo = bpy.data.objects.new('lantern_light', pl); bpy.context.collection.objects.link(lo); lo.location = W(x, z, y)
     box('cord', (x - .02, y + r, z - .02), (x + .02, H - .2, z + .02), FRAME)
 
-if ROOM == 'living':
+def import_furniture(glb):
+    """Furniture from the tour engine's auto-furnisher (house.glb, feet, y-up). Keeps loose pieces inside the house, drops
+    walls, floors, ceilings, glass and the garden, and swaps simple materials for the PBR ones."""
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=str(glb)); new = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new('engine_root', None); bpy.context.collection.objects.link(root)
+    for o in new:
+        if o.parent is None: o.parent = root
+    root.scale = (FT, FT, FT); bpy.context.view_layer.update()
+    DROP = {'wall', 'coping', 'roof', 'glass', 'ao', 'downlight', 'hedge', 'trunk', 'leaf2', 'garage', 'front'}
+    SWAP = {'marble': MARBLE, 'oak': TEAK, 'walnut': TEAK2, 'linen': FABRIC, 'sofa': FABRIC, 'brass': BRASS}
+    kept = 0
+    for o in new:
+        if o.type != 'MESH': continue
+        names = {(sl.material.name.split('.')[0] if sl.material else '') for sl in o.material_slots}
+        bb = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        xs = [v.x / FT for v in bb]; zs = [-v.y / FT for v in bb]; ys = [v.z / FT for v in bb]
+        w, d, h = max(xs) - min(xs), max(zs) - min(zs), max(ys) - min(ys); cx, cz = sum(xs) / 8, sum(zs) / 8
+        slab = (w > 5 or d > 5) and h < .7 and (max(ys) < .7 or min(ys) > H - 1)      # floors and ceilings
+        wall = h > H - 1.2 and min(w, d) < .8                                        # walls and full-height panels
+        outside = not (BX0 - .5 < cx < BX1 + .5 and BZ0 - .5 < cz < BZ1 + .5)
+        if names & DROP or slab or wall or outside: bpy.data.objects.remove(o, do_unlink=True); continue
+        for sl in o.material_slots:
+            k = sl.material.name.split('.')[0] if sl.material else ''
+            if k in SWAP: sl.material = SWAP[k]
+        kept += 1
+    print('engine furniture kept', kept)
+
+HAND = ROOM == 'living' and '--generic' not in argv
+if not HAND and (PROJ / 'blender' / 'house.glb').exists(): import_furniture(PROJ / 'blender' / 'house.glb')
+if HAND:
     box('rug', (21.5, 0.0, 25.0), (33.5, 0.04, 35.0), RUG)
-    sofa(32.4, 30.0)                                             # curved boucle sofa, faces west to the media wall
+    curved_sofa(32.0, 30.0)                                      # curved boucle sofa wrapping the table, open to the media wall
     curtains(19.0, 23.0); curtains(35.5, 39.5)
     if (AI / 'art.png').exists():                               # hero artwork on the east wall, picture-lit
         a = box('art', (40.12, 3.2, 31.0), (40.25, 8.0, 34.6), imgmat('art_img', AI / 'art.png', 0.7, axes='YZ', flip_u=True))
@@ -221,25 +298,30 @@ if ROOM == 'living':
         pl_ = bpy.data.lights.new('picture', 'SPOT'); pl_.energy = 40; pl_.spot_size = math.radians(60); pl_.color = (1, .8, .55)
         po = bpy.data.objects.new('picture', pl_); bpy.context.collection.objects.link(po); po.location = W(38.6, 32.8, 8.6)
         po.rotation_euler = Vector((1, 0, -.9)).normalized().to_track_quat('-Z', 'Y').to_euler()
-    model('coffee_table_round_01', 27.8, 30.0)
+    drum_table(27.6, 30.0)
     model('mid_century_lounge_chair', 24.5, 26.0, rot_deg=-35)
     model('ArmChair_01', 25.0, 34.0, rot_deg=-145)
     model('modern_wooden_cabinet', 19.4, 36.0, rot_deg=-90)       # media console on the west wall
     box('tv', (18.8, 4.0, 33.6), (18.95, 6.9, 38.4), FRAME)
-    model('Shelf_01', 39.6, 38.0, rot_deg=90)
-    model('brass_vase_02', 19.4, 34.2, y=2.4)
+    niche_shelves(40.25, 36.0, 41.5, side=-1)
+    model('brass_vase_02', 19.4, 34.0, y=2.4, scale=1.3)
     model('ceramic_vase_03', 19.4, 37.8, y=2.4)
-    model('potted_plant_04', 39.0, 42.5, scale=2.6)
-    model('potted_plant_02', 20.0, 42.0, scale=2.4)
-    model('potted_plant_04', 20.0, 17.0, scale=2.4)
+    model('potted_plant_04', 38.8, 42.6, scale=3.6)
+    model('potted_plant_02', 20.2, 42.2, scale=3.4)
+    model('potted_plant_04', 20.0, 17.0, scale=3.4)
     lantern(27.8, 30.0)
     for (x, z) in [(23, 20), (29, 20), (35, 20), (23, 40), (35, 40)]:   # warm downlights
         sp = bpy.data.lights.new('down', 'SPOT'); sp.energy = 60; sp.spot_size = math.radians(70); sp.spot_blend = .8; sp.color = (1, .8, .6)
         so_ = bpy.data.objects.new('down', sp); bpy.context.collection.objects.link(so_); so_.location = W(x, z, H - .3)
 
 # ---------- camera from the approved photo's viewpoint ----------
-views = json.loads((PROJ / 'multiview' / f'{ROOM}_views.json').read_text())
-v = views[int(opt('--view', 0))]
+vf = PROJ / 'multiview' / f'{ROOM}_views.json'
+if vf.exists(): v = json.loads(vf.read_text())[int(opt('--view', 0))]
+else:                                                   # no photo camera: stand in a corner of the room, look at its centre
+    rr = next(r for r in P['rooms'] if r['name'].lower().replace(' ', '_') == ROOM)['r']; ins = min(2.2, (rr[2] - rr[0]) / 4, (rr[3] - rr[1]) / 4)
+    px, pz = rr[0] + ins, rr[1] + ins; cx, cz = (rr[0] + rr[2]) / 2, (rr[1] + rr[3]) / 2; yaw = math.atan2(-(cx - px), -(cz - pz))
+    q = Quaternion((0, 1, 0), yaw) @ Quaternion((1, 0, 0), -.12)
+    v = {'x': px, 'z': pz, 'yaw': yaw, 'pitch': -.12, 'cam': {'pos': [px, 5.3, pz], 'quat': [q.x, q.y, q.z, q.w], 'fov': 68}}
 qx, qy, qz, qw = v['cam']['quat']; Rt = Quaternion((qw, qx, qy, qz)).to_matrix()
 C = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 cam = bpy.data.cameras.new('cam'); cam.sensor_fit = 'VERTICAL'; cam.angle_y = math.radians(v['cam']['fov'])

@@ -29,7 +29,8 @@ const FT = 0.3048, q = new URLSearchParams(location.search), slug = q.get('r') |
 const meta = await (await fetch(`worlds/${slug}_baked.json`)).json();   // {start:{x,z,yaw,pitch,eye}, rect:[x0,z0,x1,z1]} in feet
 document.getElementById('name').textContent = slug.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
 const renderer = new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;   // light is already baked in
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = meta.exposure ?? 2.0;   // baked HDR light (scaled by 0.5) -> same filmic curve as the Blender render
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xbfd3e6);
 new THREE.TextureLoader().load('worlds/sky.jpg', t=>{ t.mapping=THREE.EquirectangularReflectionMapping; t.colorSpace=THREE.SRGBColorSpace; scene.background=t; });
@@ -38,6 +39,15 @@ const camera = new THREE.PerspectiveCamera(68, 1, 0.05, 300);
 const gltf = await new GLTFLoader().loadAsync(`worlds/${slug}_baked.glb`);
 gltf.scene.traverse(o=>{ if(o.isMesh){ const m=o.material; if(m.map){ m.map.anisotropy=renderer.capabilities.getMaxAnisotropy(); } } });
 scene.add(gltf.scene);
+// polished marble: a soft live reflection laid over the baked floor of this room
+{ const { Reflector } = await import('three/addons/objects/Reflector.js');
+  const [a0,b0,a1,b1] = meta.rect, w=(a1-a0)*FT, d=(b1-b0)*FT;
+  const shader = structuredClone ? { ...Reflector.ReflectorShader } : Reflector.ReflectorShader;
+  shader.fragmentShader = Reflector.ReflectorShader.fragmentShader.replace('gl_FragColor = vec4( blendOverlay( base.rgb, color ), 1.0 );',
+    'gl_FragColor = vec4( base.rgb, 0.16 );');
+  const mirror = new Reflector(new THREE.PlaneGeometry(w, d), { clipBias: .003, textureWidth: Math.min(1024, innerWidth), textureHeight: Math.min(1024, innerHeight), color: 0xffffff, shader });
+  mirror.material.transparent = true; mirror.material.depthWrite = false;
+  mirror.rotation.x = -Math.PI/2; mirror.position.set((a0+a1)/2*FT, 0.004, (b0+b1)/2*FT); scene.add(mirror); }
 document.getElementById('load').style.opacity=0; setTimeout(()=>document.getElementById('load').remove(),700);
 // walk in feet, convert to metres for the camera; stay inside the room box
 const [rx0,rz0,rx1,rz1] = meta.rect, IN=1.2;
@@ -56,7 +66,16 @@ if (navigator.xr && await navigator.xr.isSessionSupported('immersive-vr').catch(
   const b=document.getElementById('vr'); b.hidden=false;
   b.onclick=async()=>{ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']}); await renderer.xr.setSession(s); };
 }
-renderer.xr.addEventListener('sessionstart',()=>{ rig.position.set(x*FT,0,z*FT); rig.rotation.y=yaw; rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0); });
+renderer.xr.addEventListener('sessionstart',()=>{ rig.position.set(x*FT,0,z*FT); rig.rotation.y=yaw; rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0);
+  // Vision Pro (gaze + pinch) and controller trigger: point at the floor and select to teleport there
+  renderer.xr.getSession().addEventListener('select', e=>{
+    const ref=renderer.xr.getReferenceSpace(), pose=e.frame.getPose(e.inputSource.targetRaySpace, ref); if(!pose) return;
+    const m=new THREE.Matrix4().fromArray(pose.transform.matrix), o=new THREE.Vector3().setFromMatrixPosition(m), d=new THREE.Vector3(0,0,-1).transformDirection(m);
+    o.applyMatrix4(rig.matrixWorld); d.transformDirection(rig.matrixWorld);
+    if(d.y>-0.05) return; const t=-o.y/d.y, hx=o.x+d.x*t, hz=o.z+d.z*t;
+    const head=new THREE.Vector3(); camera.getWorldPosition(head);
+    const tx=clamp(hx,(rx0+IN)*FT,(rx1-IN)*FT), tz=clamp(hz,(rz0+IN)*FT,(rz1-IN)*FT);
+    rig.position.x+=tx-head.x; rig.position.z+=tz-head.z; }); });
 renderer.xr.addEventListener('sessionend',()=>{ scene.add(camera); });
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), clock=new THREE.Clock(), fwd=new THREE.Vector3();
 renderer.setAnimationLoop(()=>{

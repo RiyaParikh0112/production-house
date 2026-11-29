@@ -1,0 +1,5 @@
+{
+  "name": "production-house",
+  "owner": { "name": "Production House" },
+  "plugins": [ { "name": "production-house", "source": "./", "description": "Plan to walkable 3D home, room photos, baked rooms, film and VR for architects." } ]
+}

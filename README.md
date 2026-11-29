@@ -1,68 +1,63 @@
 # Production House
 
-**Floor plan in → walkable 3D home, room photos, a 30-second film and VR out.**
-Built for architects, interior designers and builders who need clients to *feel* a home before it is built.
+**For architects and builders: drop in a floor plan, get a walkable 3D home your client can open on a phone, room photos, realistic baked rooms, a 30-second film, and VR on Quest and Vision Pro.**
 
-**Live demo:** [Kesar Villa](https://riyaparikh0112.github.io/kesar-villa-tour/). Open it on a phone, a laptop, or a Meta Quest / Vision Pro browser for VR.
+**Live demo:** [Kesar Villa tour](https://riyaparikh0112.github.io/kesar-villa-tour/) · [Realistic living room](https://riyaparikh0112.github.io/kesar-villa-tour/baked.html)
 
 ```
-plan + mood board ─► project.json ─► build.py ─► walkable tour (phone, laptop, WebXR VR)
-                                         │
-                                         ├─► photos.py ─► an editorial photo of every room (Codex image generation)
-                                         ├─► film.py + cut_film.py ─► 30 s film, 16:9 and 9:16
-                                         └─► multiview.py + merge_splats.py ─► experimental photoreal room splats
+plan.png + moodboard.png + brief.txt
+   │  ph plan     AI reads the drawing → project.json (walls, doors, windows, rooms), checked
+   │  ph build    walkable tour: phone, laptop, VR (Quest sticks, Vision Pro gaze + pinch)
+   │  ph photos   a magazine-style photo of every room
+   │  ph bake     Blender builds the house, bakes real light → realistic walkable rooms
+   │  ph film     30 s reel (16:9 and 9:16)
+   └  ph publish  a public link on GitHub Pages, free
 ```
 
-## What it does
-- **Auto-furnished 3D tour.** Reads walls, openings and room types from `project.json` and furnishes each room by rule (bed on a solid wall, sofa facing the hero wall, no blocked doors). Runs on any phone, with W A S D or touch, footsteps and room sound.
-- **VR.** "View in VR" appears in WebXR browsers. The left stick walks, with walls and furniture as colliders. The right stick snap-turns or jumps to the next room.
-- **Room photos.** Each room's 3D view is repainted into a photoreal, editorial photo. The camera and layout are locked, so the photo matches the plan.
-- **Film.** A fixed-clock camera path: the plan rises into the house, then each room moves and dissolves into its photo, with titles and sound.
-- **Architect knowledge.** `skills/` holds agent skills: brief intake and design advice, India's NBC/ECBC/state DCR codes, daylighting, sustainability, accessibility, fire safety, structure, materials, and calculators (area/FAR, U-value, daylight factor, egress, cost).
-
-## Quick start
+## Install (macOS, Linux)
 ```bash
-npm install                          # sharp, for title cards and WebP photos
-python3 build.py examples/kesar-villa
-python3 -m http.server 8780 --bind 127.0.0.1
-# open http://127.0.0.1:8780/examples/kesar-villa/site/
+git clone https://github.com/RiyaParikh0112/production-house && cd production-house
+npm install                 # image tools
+python3 ph.py doctor        # checks Python, Node, ffmpeg, Codex CLI, Blender, Chrome, GitHub CLI
+python3 ph.py doctor --fetch   # downloads the free CC0 textures and furniture (Poly Haven)
+```
+You need: Python 3.10+, Node 18+, ffmpeg, the [Codex CLI](https://github.com/openai/codex) (logged in; reads plans and makes photos), [Blender 4+](https://www.blender.org/download/) for realistic rooms, Chrome, and the GitHub CLI for publishing.
+
+## Your first project
+```bash
+python3 ph.py new sharma-residence
+# copy the plan to projects/sharma-residence/input/plan.png
+# optional: input/moodboard.png and input/brief.txt (who lives there, style, must-haves)
+python3 ph.py plan sharma-residence      # reads the plan; fix project.json by hand if a wall is off, then: ph check
+python3 ph.py build sharma-residence
+python3 ph.py serve                      # open http://127.0.0.1:8780/sharma-residence/site/
+python3 ph.py photos sharma-residence
+python3 ph.py bake sharma-residence all  # about 15 minutes per room on an Apple-silicon Mac
+python3 ph.py publish sharma-residence   # → https://<you>.github.io/sharma-residence-tour/
 ```
 
-New project: copy `examples/kesar-villa`, put the plan and mood board in `input/`, and write `project.json` (schema: `skills/architect-tour/references/schema.md`). Units are feet; x runs east, z runs south.
-
-| Step | Command | Needs |
-|---|---|---|
-| Tour | `python3 build.py <project>` | Python 3 |
-| Room photos | `python3 photos.py <project>` | [Codex CLI](https://github.com/openai/codex), logged in |
-| Film frames | `python3 film.py <project>`, then capture in Chrome | Chrome, `tools/capture_server.py` |
-| Film cut | `python3 cut_film.py <project> verandah living …` | ffmpeg, Node |
-| Extra photo views | `python3 multiview.py <project> living` | Codex CLI |
-| Photoreal splats | `tools/sharp_prep.py`, Apple SHARP, `merge_splats.py` | [ml-sharp](https://github.com/apple/ml-sharp) (research-use weights) |
-
-## Using the skills with Claude Code
-Copy the folders in `skills/` to `~/.claude/skills/`. Start with `architect-tour`: it explains the full workflow and links to the rest.
-
-## Repository layout
+## Use it with Claude Code (recommended)
 ```
-engine/      tour engine (three.js) and the furnisher, floors, exterior and VR modules
-assets/      shared CC0 models and sound effects
-skills/      agent skills (workflow, photo rendering, architecture knowledge)
-tools/       capture servers, title cards, WebP conversion, SHARP prep
-examples/    Kesar Villa: plan, mood board, project.json and the built site
+/plugin marketplace add RiyaParikh0112/production-house
+/plugin install production-house
 ```
+Then say *"new project from this plan"* with the image attached, or run `/production-house:new-project sharma-residence plan.png`. The agent asks the brief questions, reads the plan, checks it, builds, bakes and publishes. `/production-house:advise <project>` reviews the plan against India's NBC 2016, daylight, ventilation, accessibility and (if wanted) Vastu.
+
+## What's inside
+| Folder | What it is |
+|---|---|
+| `ph.py` | the command line: doctor, new, plan, check, build, photos, bake, serve, publish |
+| `engine/` | the three.js tour: auto-furnisher, floors, exterior, VR, export to Blender |
+| `blender/` | `build_room.py` (house + materials + light), `bake_room.py` (light bake → GLB) |
+| `skills/` | agent skills: the workflow (`architect-tour`), room photos, and architecture knowledge (codes for 10 countries incl. India, daylighting, sustainability, accessibility, fire safety, structure, materials, calculators) |
+| `commands/` | Claude Code slash commands |
+| `examples/kesar-villa` | a complete example project |
+
+## How realistic rooms work
+The tour's auto-furnisher places every piece. `ph bake` opens the tour in headless Chrome, exports the furnished house, and Blender rebuilds walls with real openings, applies CC0 marble, lime plaster and teak, lights it with a sun, a sky and warm lamps, and bakes the light (Cycles: direct + indirect) into textures. The result is an unlit GLB of about 10 MB per room that shows the baked light as is, with a live reflection on polished floors. `site/baked.html` walks it on phones and in VR.
 
 ## Status
-MVP. Rooms are rectangles. The furnisher is rule-based. Plans are turned into `project.json` by an agent, not automatically. Photoreal splats are experimental: they look right near the photo's camera and degrade when you move away.
+Works end to end on rectangular rooms. Plan reading is good on clean CAD-style plans; always check `project.json` against the drawing. The furnisher is rule-based: the living room of the example is hand-styled (`blender/build_room.py`), other rooms use the generic furniture. Photoreal splats from photos (`multiview.py`, `merge_splats.py`) are experimental.
 
 ## License
-MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`.
-
-## Realistic rooms (Blender light bake)
-The live tour is fast but simple. For a room that holds up from every angle and in VR, build it in Blender and bake the light:
-```bash
-# free CC0 textures and models from Poly Haven go in blender/tex and blender/models (see blender/build_room.py)
-Blender -b -P blender/build_room.py -- examples/kesar-villa living --render living.png --save living.blend
-Blender -b living.blend -P blender/bake_room.py -- examples/kesar-villa living examples/kesar-villa/site/worlds/living_baked.glb --size 4096
-python3 build.py examples/kesar-villa      # adds a "Realistic 3D" button for every baked room
-```
-The room, its furniture and the rest of the house are baked into three textures (Cycles: direct + indirect light), exported as an unlit GLB, and shown in `site/baked.html` with walking and WebXR VR.
+MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md`. Textures and models are CC0 from Poly Haven. Apple SHARP is not included.

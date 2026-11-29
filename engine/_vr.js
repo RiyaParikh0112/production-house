@@ -42,6 +42,14 @@ renderer.xr.addEventListener('sessionstart',()=>{
   vrPlace(roomIdx>=0?roomIdx:0);
   rig.add(camera); camera.position.set(0,0,0); camera.rotation.set(0,0,0);
   document.body.classList.add('in-vr'); audioMode();
+  // Vision Pro has no sticks: gaze + pinch (or a controller trigger) on the floor teleports there, walls and furniture permitting
+  renderer.xr.getSession().addEventListener('select', e=>{
+    const pose=e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace()); if(!pose) return;
+    const m=new THREE.Matrix4().fromArray(pose.transform.matrix), o=new THREE.Vector3().setFromMatrixPosition(m).applyMatrix4(rig.matrixWorld);
+    const d=new THREE.Vector3(0,0,-1).transformDirection(m).transformDirection(rig.matrixWorld);
+    if(d.y>-0.05) return; const t=-o.y/d.y, tx=o.x+d.x*t, tz=o.z+d.z*t;
+    if(blocked(tx,tz)) return; const h=vrHead(); rig.position.x+=tx-h.x; rig.position.z+=tz-h.z; stepSound();
+  });
 });
 renderer.xr.addEventListener('sessionend',()=>{
   const h=vrHead(); scene.add(camera); pos.set(h.x,h.z); yaw=rig.rotation.y; pitch=-.06;
