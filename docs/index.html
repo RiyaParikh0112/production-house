@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Production House: 3D walkthroughs from a floor plan, for architects</title>
-<meta name="description" content="Turn a floor plan into a furnished 3D home your client walks on a phone or in Apple Vision Pro, plus room photos, a film and an NBC check. Open source.">
+<title>Pravesh: 3D walkthroughs from your floor plan, for architects</title>
+<meta name="description" content="Upload the plan you already drew. Pravesh furnishes and lights every room and gives your client a link to walk it on their phone. By Production House.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Production House: 3D walkthroughs from a floor plan">
-<meta property="og:description" content="A furnished, walkable 3D home from a floor plan in about two minutes, for architects and interior designers.">
+<meta property="og:title" content="Pravesh: 3D walkthroughs from your floor plan">
+<meta property="og:description" content="Your client walks the house before it is built. A 14-room villa took 126 seconds.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -84,7 +84,7 @@
   .review .bad { color: #b42318; } .review .ok { color: #067647; }
   @media (max-width: 639px) { #how .panel, #outputs .panel { --p-h: 220px; } }
   /* the name across the .wrap: 16 letters, hand-set so it fits the column at every width */
-  .close__word { font-size: min(9.4vw, 136px); white-space: nowrap; letter-spacing: -0.04em; line-height: 1.15; padding-top: .08em; overflow: visible; }
+  .close__word { font-size: min(18vw, 240px); white-space: nowrap; letter-spacing: -0.04em; line-height: 1.15; padding-top: .08em; overflow: visible; }
   /* body text in near-ink for 7:1 on the ground; grey stays for labels */
   .hero__lead, .section-head p, p.muted, .mo-la__sub, .faq__item p, .rows p { color: #34342f; }
   .review { background: #ffffff; height: 100%; color: #111; }
@@ -104,7 +104,7 @@
 <header class="nav">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Production House</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Pravesh</a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item">
         <a class="nav__link" href="#outputs">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -112,20 +112,20 @@
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">For the client</p>
-              <a href="#walkthrough">Walkthrough<span>Every room, on any phone</span></a>
-              <a href="#outputs">Room photos<span>Magazine style, per room</span></a>
-              <a href="#outputs">Film<span>A 30-second reel</span></a>
+              <a href="#walkthrough">Walkthrough<span>The house, room by room</span></a>
+              <a href="#outputs">Room photos<span>For the client deck</span></a>
+              <a href="#outputs">Film<span>30 seconds, for Instagram</span></a>
             </div>
             <div class="menu-col span-3">
               <p class="t-label">For the studio</p>
-              <a href="#outputs">Plan review<span>NBC 2016 sizes and daylight</span></a>
-              <a href="#how">Plan reading<span>From an image of the plan</span></a>
+              <a href="#outputs">Plan check<span>Against NBC 2016</span></a>
+              <a href="#how">Plan reading<span>From a JPG of the drawing</span></a>
               <a href="#pricing">Run it yourself<span>Free and open source</span></a>
             </div>
             <a class="menu-card span-3 start-10" href="#outputs">
               <div class="panel"><img class="frame__img" src="img/walk-master.webp" alt="The master bedroom of Kesar Villa in the walkthrough"></div>
               <span class="t-card">Apple Vision Pro</span>
-              <span class="t-small muted">Walk the house at full size</span>
+              <span class="t-small muted">Stand in the room at full size</span>
             </a>
           </div>
         </div>
@@ -135,7 +135,7 @@
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan</a>
+      <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send us a floor plan</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -147,14 +147,14 @@
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
       <div class="hero__c">
-        <a class="pill" href="#walkthrough"><span>For architects and interior designers</span><span class="muted">Open the demo</span></a>
-        <h1 id="hero-h">3D walkthroughs from a floor plan</h1>
-        <p class="hero__lead">Drop in a plan and a mood board. In about two minutes your client walks the furnished home on a phone, a laptop or Apple Vision Pro.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://github.com/RiyaParikh0112/production-house">Get the code</a></div>
+        <a class="pill" href="#walkthrough"><span>For architects and interior designers</span><span class="muted">Walk the demo house</span></a>
+        <h1 id="hero-h">3D walkthroughs from your floor plan</h1>
+        <p class="hero__lead">Upload the plan you already drew. Pravesh furnishes and lights every room, then gives your client a link to walk it on their phone.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send us a floor plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="https://github.com/RiyaParikh0112/production-house">Get the code</a></div>
       </div>
       <div class="hero__window" role="img" aria-label="The living room of Kesar Villa in the Production House walkthrough, with the room buttons along the top">
         <div class="ly-piece d-win" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Kesar Villa</b> · Living, 22 × 28.5 ft</span><span class="sp"></span><span>11 rooms · VR ready</span></div>
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Kesar Villa</b> · 3BHK, 2,640 sq ft</span><span class="sp"></span><span>Built in 126 seconds</span></div>
           <div class="d-win__body"><img class="shot" src="img/walk-living.webp" alt="" fetchpriority="high" width="1600" height="1066" data-source="client" data-subject="the product's walkthrough"></div>
         </div>
       </div>
@@ -164,8 +164,8 @@
   <section class="section" id="walkthrough" aria-labelledby="walk-h">
     <div class="wrap">
       <div class="grid grid--top">
-        <h2 id="walk-h" class="span-5">The whole house in one link</h2>
-        <p class="span-6 start-7 muted">Every room is furnished from your plan and lit with real sunlight, computed in Blender. Your client taps a room and walks it; walls and furniture stop them like the real house. <a class="link" href="https://riyaparikh0112.github.io/kesar-villa-tour/house.html">Walk the Kesar Villa demo</a></p>
+        <h2 id="walk-h" class="span-5">The house your client walks</h2>
+        <p class="span-6 start-7 muted">Tap a room and you are standing in it. The bed sits where your plan puts the bed, the afternoon sun comes in through the windows you drew, and nobody walks through a wall. <a class="link" href="https://riyaparikh0112.github.io/kesar-villa-tour/house.html">Walk Kesar Villa yourself</a></p>
       </div>
       <div class="ui app fill" role="img" aria-label="The walkthrough with its list of rooms beside the open room" data-ui-pause-host data-peek>
         <div class="app__pane app__pane--list">
@@ -214,26 +214,26 @@
   <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="how-h">From plan to walkthrough in 3 steps</h2>
-        <p>The plan for Kesar Villa, a 2,640 sq ft villa, was read in 52 seconds and built in 126.</p>
+        <h2 id="how-h">How a plan becomes a walkthrough</h2>
+        <p>Kesar Villa is a 2,640 sq ft 3BHK. Its plan was read in 52 seconds and the house was built in 126.</p>
       </div>
       <div class="grid">
         <article class="card card--row span-4">
           <span class="step-num">1</span>
-          <h3>Drop in your floor plan</h3>
-          <p>An image of the plan, a mood board and a few lines about the family.</p>
+          <h3>Upload the plan</h3>
+          <p>A JPG or PNG of the drawing you already have. Add a mood board if there is one.</p>
           <div class="panel"><img class="frame__img" src="img/plan.webp" alt="The Kesar Villa floor plan" loading="lazy"></div>
         </article>
         <article class="card card--row span-4">
           <span class="step-num">2</span>
-          <h3>Get every room furnished</h3>
-          <p>Walls, doors and windows come from the drawing; beds, sofas and kitchens are placed by room type.</p>
+          <h3>Check what Pravesh read</h3>
+          <p>Walls, doors and windows come back as a list. If a door is in the wrong place, you change one line.</p>
           <div class="panel"><img class="frame__img" src="img/render-master.webp" alt="The furnished master bedroom rendered in Blender" loading="lazy"></div>
         </article>
         <article class="card card--row span-4">
           <span class="step-num">3</span>
-          <h3>Send your client one link</h3>
-          <p>The house opens on any phone in 13 MB, with each room one tap away.</p>
+          <h3>Send your client the link</h3>
+          <p>The whole house is 13 MB, small enough to open on a phone during the meeting.</p>
           <div class="panel"><img class="frame__img" src="img/walk-kitchen.webp" alt="The kitchen as the client sees it in the walkthrough" loading="lazy"></div>
         </article>
       </div>
@@ -244,30 +244,30 @@
     <div class="wrap">
       <div class="group">
         <div class="section-head">
-          <h2 id="out-h">Five things from one plan. <span class="muted">All from the same project file.</span></h2>
+          <h2 id="out-h">What you get from one plan</h2>
         </div>
         <div class="grid">
           <article class="card card--row span-8">
-            <h3>Photos for the client deck</h3>
-            <p>A magazine-style photo of every room, from the same camera as the 3D view.</p>
+            <h3>Room photos for your deck</h3>
+            <p>A styled photo of each room, taken from the same corner as the 3D view, so the photo and the walk match.</p>
             <div class="panel"><img class="frame__img" src="img/photo-living.webp" alt="Photo of the Kesar Villa living room with a curved sofa and a paper lantern" loading="lazy"></div>
           </article>
           <article class="card card--row span-4">
             <h3>A 30-second film</h3>
-            <p>Ready for Instagram, upright and wide.</p>
+            <p>Cut upright for Reels and wide for YouTube.</p>
             <div class="panel"><video src="img/film.mp4" poster="img/film-poster.jpg" muted playsinline controls preload="none" aria-label="The Kesar Villa film"></video></div>
           </article>
         </div>
       </div>
       <div class="grid">
         <article class="card card--row span-4">
-          <h3>Walk it in VR</h3>
-          <p>Quest sticks, or look and pinch on Vision Pro.</p>
+          <h3>The house in VR</h3>
+          <p>On Quest, walk with the sticks. On Vision Pro, look at the floor and pinch.</p>
           <div class="panel"><img class="frame__img" src="img/walk-master.webp" alt="The master bedroom in the walkthrough" loading="lazy"></div>
         </article>
         <article class="card card--row span-4">
-          <h3>Check the plan against NBC</h3>
-          <p>Room sizes, window area and daylight, room by room.</p>
+          <h3>A plan check against NBC 2016</h3>
+          <p>On Kesar Villa it caught a living room with 0.2% daylight factor.</p>
           <div class="panel"><div class="review ui" role="img" aria-label="The plan review table">
             <table>
               <tr><th>Room</th><th>Area</th><th>Daylight</th></tr>
@@ -280,8 +280,8 @@
           </div></div>
         </article>
         <article class="card card--row span-4">
-          <h3>Rooms that feel Indian</h3>
-          <p>Pooja rooms with jaali, verandah jhoolas, teak, brass and Jaipur rugs.</p>
+          <h3>Indian homes, furnished as such</h3>
+          <p>A pooja room gets a mandir and a verandah gets a jhoola without you asking.</p>
           <div class="panel"><img class="frame__img" src="img/photo-pooja.webp" alt="Photo of the pooja room with a carved teak mandir and marigolds" loading="lazy"></div>
         </article>
       </div>
@@ -291,7 +291,7 @@
   <section class="section" id="statement" data-moment="letters-assemble" aria-labelledby="st-h">
     <div class="wrap">
       <h2 id="st-h" class="mo-la__type">Walk it before it's built</h2>
-      <p class="mo-la__sub">Clients approve what they have walked through, so changes come at the plan stage, not on site.</p>
+      <p class="mo-la__sub">A client understands a room once they have stood in it. The changes you used to hear on site come up in the plan meeting.</p>
     </div>
   </section>
 
@@ -299,12 +299,12 @@
     <div class="wrap">
       <div class="grid grid--top fill">
         <div class="span-6 stack-6">
-          <h2 id="imp-h">What the walkthrough changes for your studio</h2>
+          <h2 id="imp-h">What changes in your practice</h2>
           <ul class="rows">
-            <li><span class="rows__name">Sign-off in the first meeting</span><p>The client walks the plan instead of reading it, so questions come before construction drawings.</p></li>
-            <li><span class="rows__name">No charge per view</span><p>Every room and every angle comes from one run; a revised plan is another two minutes.</p></li>
-            <li><span class="rows__name">A post for every project</span><p>The film and photos go straight to your studio's Instagram.</p></li>
-            <li><span class="rows__name">Your plan stays with you</span><p>It runs on your own Mac; nothing is uploaded unless you publish it.</p></li>
+            <li><span class="rows__name">Changes arrive while they are cheap</span><p>A client who has walked the kitchen asks to move it at plan stage, before the slab is cast.</p></li>
+            <li><span class="rows__name">No fee per render</span><p>One run gives every room from every angle. A revised plan is another two minutes.</p></li>
+            <li><span class="rows__name">Something to post</span><p>Each project leaves the studio a film and room photos for Instagram.</p></li>
+            <li><span class="rows__name">Drawings stay on your machine</span><p>Run it yourself and nothing leaves your Mac until you publish the link.</p></li>
           </ul>
         </div>
         <div class="frame frame--photo span-6 start-7" style="aspect-ratio: 4 / 5"><img class="frame__img" src="img/photo-verandah.webp" alt="Photo of the Kesar Villa verandah with a jhoola and cane chairs" loading="lazy"></div>
@@ -317,31 +317,31 @@
       <div class="grid grid--top">
         <div class="span-4 stack-4">
           <h2 id="price-h">Pricing</h2>
-          <p class="muted">Both include the walkthrough, room photos, the film, VR and the plan review.</p>
+          <p class="muted">Both give you the walkthrough, the room photos, the film, VR and the plan check.</p>
           <a class="link" href="#faq">Read the questions</a>
           <div class="frame frame--photo" style="aspect-ratio: 4 / 3"><img class="frame__img" src="img/photo-toilet.webp" alt="Photo of the master toilet with a green marble wall and a round backlit mirror" loading="lazy"></div>
         </div>
         <article class="card card--plan span-4 start-5">
           <h3>Run it yourself</h3>
-          <p class="muted">For studios with a Mac</p>
+          <p class="muted">For a studio with a Mac</p>
           <p class="t-stat">Free</p>
           <a class="btn btn--secondary" href="https://github.com/RiyaParikh0112/production-house">Get the code</a>
           <ul class="rows">
-            <li>MIT licence, use it on client work</li>
-            <li>Blender, Chrome and the Codex CLI</li>
-            <li>About two minutes per house</li>
-            <li>Plans never leave your Mac</li>
-            <li>Architecture skills for Claude Code</li>
+            <li>Open source under MIT, fine for client work</li>
+            <li>Needs Blender, Chrome and the Codex CLI</li>
+            <li>About two minutes a house</li>
+            <li>Drawings stay on your Mac</li>
+            <li>Comes with architecture skills for Claude Code</li>
           </ul>
         </article>
         <article class="card card--plan span-4 start-9 is-featured">
-          <h3>Done for you</h3>
-          <p class="muted">We build it and send the link</p>
+          <h3>We build it</h3>
+          <p class="muted">You send the plan, we send the link</p>
           <p class="t-stat">Price on request</p>
-          <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan</a>
+          <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send us a floor plan</a>
           <ul class="rows">
-            <li>Send a plan image or PDF</li>
-            <li>We check every wall and door</li>
+            <li>A plan image or a PDF page</li>
+            <li>We check every wall and door against your drawing</li>
             <li>Furniture styled to your mood board</li>
             <li>Published on your own link</li>
             <li>One round of changes</li>
@@ -356,16 +356,17 @@
       <div class="grid grid--top fill">
         <div class="span-6 stack-4">
           <h2 id="faq-h">Questions</h2>
-          <p class="muted">What architects ask before their first project.</p>
+          <p class="muted">What architects ask us before the first project.</p>
           <a class="link" href="#contact">Ask us something else</a>
           <div class="frame frame--photo" style="aspect-ratio: 3 / 2"><img class="frame__img" src="img/render-toilet.webp" alt="The master toilet rendered in Blender from the same plan" loading="lazy"></div>
         </div>
         <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Do I need a 3D model?</h3><p>No. An image of the floor plan is enough; the walls, doors, windows and rooms are read from it, and you can correct any of them in one file.</p></div>
-          <div class="faq__item"><h3>Will the walkthrough change my design?</h3><p>No. The layout comes from your drawing. Furniture is a starting point you can change room by room.</p></div>
-          <div class="faq__item"><h3>What does a client need to open the link?</h3><p>A phone or a laptop with a browser. The house is 13 MB and opens from a link.</p></div>
+          <div class="faq__item"><h3>Do I need a 3D model?</h3><p>No. A picture of the plan is enough. Pravesh reads the walls, doors, windows and rooms from it, and you can correct any of them.</p></div>
+          <div class="faq__item"><h3>Will Pravesh change my layout?</h3><p>The layout is yours, read from your drawing. The furniture is a starting point that you can change room by room.</p></div>
+          <div class="faq__item"><h3>What does a client need to open the link?</h3><p>A phone browser is enough. There is nothing to install and no account to make.</p></div>
           <div class="faq__item"><h3>Does it work on Apple Vision Pro?</h3><p>Yes, in Safari: tap View in VR, then look at the floor and pinch to move. Meta Quest uses its sticks.</p></div>
-          <div class="faq__item"><h3>Can a contractor build from the walkthrough?</h3><p>No. It shows the design so the client can decide; build from your drawings.</p></div>
+          <div class="faq__item"><h3>What can Pravesh not do yet?</h3><p>Rooms must be rectangles, so an L-shaped living room is drawn as two rooms. Built-in joinery needs a manual edit.</p></div>
+          <div class="faq__item"><h3>Can a contractor build from the walkthrough?</h3><p>No. It shows the design so your client can decide. Build from your drawings.</p></div>
         </div>
       </div>
     </div>
@@ -376,15 +377,15 @@
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">
-        <div><h2 id="close-h">Send us one floor plan</h2><p class="t-lead">We reply with a walkthrough link of your project.</p></div>
-        <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+        <div><h2 id="close-h">Send us one plan to try</h2><p class="t-lead">We send back a walkthrough link of it.</p></div>
+        <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send us a floor plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
       </div>
-      <p class="close__word" aria-hidden="true">Production House</p>
+      <p class="close__word" aria-hidden="true">Pravesh</p>
     </div>
     <div class="closing__links">
       <div class="grid">
         <div class="span-4 stack-4">
-          <p class="footer__lede">Walkthroughs from floor plans, for architects.</p>
+          <p class="footer__lede">Pravesh is made by Production House.</p>
         </div>
         <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#walkthrough">Walkthrough</a></li><li><a href="#outputs">Photos and film</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Studio</h3><ul><li><a href="#how">How it works</a></li><li><a href="#impact">For your studio</a></li></ul></div>
@@ -392,7 +393,7 @@
         <div class="span-2 footer__col"><h3>Code</h3><ul><li><a href="https://github.com/RiyaParikh0112/production-house">GitHub</a></li><li><a href="#contact">Contact</a></li></ul></div>
       </div>
       <div class="footer__legal">
-        <span>&copy; 2026 Production House &nbsp; MIT licence</span>
+        <span>&copy; 2026 Production House &nbsp; Open source, MIT</span>
         <div class="socials"></div>
         <span class="credits">Models and textures via Poly Haven</span>
       </div>

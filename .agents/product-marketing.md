@@ -1,9 +1,10 @@
 # Product Marketing Context
 
-**Document version:** v1
+**Document version:** v2
 **Last updated:** 2026-11-29
 
 ## Product Overview
+**Product name:** Pravesh (from griha pravesh, the first entry into a new home), made by Production House.
 **One-liner:** Turn a floor plan into a home your client can walk through on their phone, in a day, before a single wall goes up.
 **What it does:** An architect drops in a floor plan, a mood board and a short brief. Production House reads the drawing, furnishes every room, and produces a realistic walkable 3D home, magazine-style room photos, a 30-second film, a VR version for Meta Quest and Apple Vision Pro, and an NBC 2016 review of room sizes, light and ventilation. Everything is shared as one link.
 **Product category:** Architectural visualisation / client presentation tool (how people search: "3D walkthrough from floor plan", "interior visualisation", "virtual tour for architects").
@@ -124,9 +125,11 @@
 *Decisions and tested lessons. Newest first.*
 | Date | Learning | Evidence | Applies to | Status |
 |------|----------|----------|------------|--------|
+| 2026-11-29 | Write as one architect to another: site words (plan, slab, sign-off, 3BHK, pooja room), one concrete scene per idea, one admitted limit; generic SaaS phrasing read as AI slop | Founder review of v1 page copy | All copy | active |
 | 2026-11-29 | Realism must come from true 3D with baked light, not AI photos alone; photos alone felt fake once you moved | Founder feedback across splat and photo tests | All visuals | active |
 | 2026-11-29 | Lead with the architect's business outcome (sign-off, fewer revisions, more clients), not "realistic 3D" | Founder review of positioning | Landing page, pitches | active |
 
 ## Changelog
 *Newest first.*
+- v2 (2026-11-29) — Named the product Pravesh; added the architect-voice learning after the founder called v1 copy AI slop.
 - v1 (2026-11-29) — Initial context, auto-drafted from the repo, the demo runs and the founder's direction.
