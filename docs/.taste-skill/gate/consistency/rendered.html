@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="arrow" data-motion="" class="m-enter mo-js m-enter-done mo-safe" data-mode="light" style="--g-kl: 1.000; --g-k: 1.000; --g-kp: 0.080; --g-kd: 1.000;" data-tone="light" data-moments-ready="1" data-ready="1"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Production House: 3D walkthroughs from a floor plan, for architects</title>
+<meta name="description" content="Turn a floor plan into a furnished 3D home your client walks on a phone or in Apple Vision Pro, plus room photos, a film and an NBC check. Open source.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Production House: 3D walkthroughs from a floor plan">
+<meta property="og:description" content="A furnished, walkable 3D home from a floor plan in about two minutes, for architects and interior designers.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f7f7f5">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..700&amp;family=JetBrains+Mono:wght@400..500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f7f7f5; --p-surface: #ebebe8; --p-ink: #000000; --p-muted: #666662;
+  --p-accent: #d0106f; --p-accent-ink: #ffffff; --p-action: #d0106f; --p-action-ink: #ffffff;
+  --p-inv-bg: #000000; --p-inv-surface: #010101; --p-inv-ink: #f7f7f5; --p-inv-muted: #828280;
+  --p-inv-accent: #d0106f; --p-inv-accent-ink: #ffffff; --p-inv-action: #d0106f; --p-inv-action-ink: #ffffff;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-text: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.042em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<style>
+  /* the hero window: the walkthrough itself, a real screen of the product */
+  .hero__window .shot { display: block; width: 100%; height: auto; }
+  .hero__window .d-win__body { display: block; padding: 0; }
+  /* app-frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane--list::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app__pane--open img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .app .ui-win__row { cursor: pointer; }
+  .app .ui-win__row.is-on { background: var(--u-hover, rgba(0,0,0,.05)); }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  #how .panel, #outputs .panel { --p-h: 336px; }
+  #outputs .panel video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* the NBC review card: a small table drawn as UI */
+  .review { padding: 20px 22px; font: 13px/1.5 var(--font-text); }
+  .review table { width: 100%; border-collapse: collapse; }
+  .review td, .review th { padding: 7px 0; border-bottom: 1px solid var(--u-line); text-align: left; }
+  .review th { font-weight: 500; color: var(--p-muted); }
+  .review .bad { color: #b42318; } .review .ok { color: #067647; }
+  @media (max-width: 639px) { #how .panel, #outputs .panel { --p-h: 220px; } }
+  /* the name across the .wrap: 16 letters, hand-set so it fits the column at every width */
+  .close__word { font-size: min(9.4vw, 136px); white-space: nowrap; letter-spacing: -0.04em; line-height: 1.15; padding-top: .08em; overflow: visible; }
+  /* body text in near-ink for 7:1 on the ground; grey stays for labels */
+  .hero__lead, .section-head p, p.muted, .mo-la__sub, .faq__item p, .rows p { color: #34342f; }
+  .review { background: #ffffff; height: 100%; color: #111; }
+  .review th { color: #444440; }
+  #how .panel { --p-h: 300px; }
+  #outputs .panel { --p-h: 290px; }
+  #outputs .panel video { position: absolute; inset: 0; }
+  @media (max-width: 639px) { #how .panel { --p-h: 170px; } #outputs .panel { --p-h: 150px; } .nav__actions { display: none; } }
+</style>
+<link rel="stylesheet" href="http://127.0.0.1:5200/assets/moments/letters-assemble/moment.css"></head>
+<body>
+<!-- type: software
+     deal: hero centred, nav nav-mega, close close-word, footer footer-statement, rhythm space, buttons arrow, mark arc,
+           palette card-pastels (the off-white ground lets the product's warm teak, marble and terracotta renders lead; sky-sand's blue ground clashed with them), type schibsted, grounds none
+     moments: letters-assemble in #statement -->
+
+<header class="nav" data-m-nav="1">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="arc" aria-hidden="true"></span>Production House</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#outputs">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a><button class="nav__expand" type="button" aria-label="Show Product links" aria-expanded="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">For the client</p>
+              <a href="#walkthrough">Walkthrough<span>Every room, on any phone</span></a>
+              <a href="#outputs">Room photos<span>Magazine style, per room</span></a>
+              <a href="#outputs">Film<span>A 30-second reel</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">For the studio</p>
+              <a href="#outputs">Plan review<span>NBC 2016 sizes and daylight</span></a>
+              <a href="#how">Plan reading<span>From an image of the plan</span></a>
+              <a href="#pricing">Run it yourself<span>Free and open source</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#outputs">
+              <div class="panel"><img class="frame__img" src="img/walk-master.webp" alt="The master bedroom of Kesar Villa in the walkthrough"></div>
+              <span class="t-card">Apple Vision Pro</span>
+              <span class="t-small muted">Walk the house at full size</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred is-still is-entered" data-enter="" aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#walkthrough"><span>For architects and interior designers</span><span class="muted">Open the demo</span></a>
+        <h1 id="hero-h">3D walkthroughs from a floor plan</h1>
+        <p class="hero__lead">Drop in a plan and a mood board. In about two minutes your client walks the furnished home on a phone, a laptop or Apple Vision Pro.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></a><a class="btn btn--secondary" href="https://github.com/RiyaParikh0112/production-house">Get the code</a></div>
+      </div>
+      <div class="hero__window" role="img" aria-label="The living room of Kesar Villa in the Production House walkthrough, with the room buttons along the top">
+        <div class="ly-piece d-win" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Kesar Villa</b> · Living, 22 × 28.5 ft</span><span class="sp"></span><span>11 rooms · VR ready</span></div>
+          <div class="d-win__body"><img class="shot" src="img/walk-living.webp" alt="" fetchpriority="high" width="1600" height="1066" data-source="client" data-subject="the product's walkthrough"></div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="walkthrough" aria-labelledby="walk-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <h2 id="walk-h" class="span-5">The whole house in one link</h2>
+        <p class="span-6 start-7 muted">Every room is furnished from your plan and lit with real sunlight, computed in Blender. Your client taps a room and walks it; walls and furniture stop them like the real house. <a class="link" href="https://riyaparikh0112.github.io/kesar-villa-tour/house.html">Walk the Kesar Villa demo</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The walkthrough with its list of rooms beside the open room" data-ui-pause-host="" data-peek="">
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-ui-still="">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Kesar Villa <i>/</i> <b>Rooms</b></span>
+              <span class="ui-spacer"></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">Rooms<em>11</em></span>
+                <span class="ui-win__nav">Photos<em>13</em></span>
+                <span class="ui-win__nav">Film</span>
+                <span class="ui-win__nav">Review</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Room</span><span>Size</span><span>Light</span><span>Floor</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row is-on" data-row="" data-peek-to="living" tabindex="0"><span class="ui-avatar" data-tone="1">LV</span><span class="ui-win__who">Living</span><span class="ui-win__sub">22 × 28.5 ft · slat ceiling</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Marble</span></li>
+                  <li class="ui-win__row" data-row="" data-peek-to="master" tabindex="0"><span class="ui-avatar" data-tone="3">MB</span><span class="ui-win__who">Master bedroom</span><span class="ui-win__sub">19.5 × 18.5 ft · two windows</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Teak</span></li>
+                  <li class="ui-win__row" data-row="" data-peek-to="kitchen" tabindex="0"><span class="ui-avatar" data-tone="4">KT</span><span class="ui-win__who">Kitchen</span><span class="ui-win__sub">14 × 15.5 ft · sage cabinets</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Marble</span></li>
+                  <li class="ui-win__row" data-row="" data-peek-to="toilet" tabindex="0"><span class="ui-avatar" data-tone="2">MT</span><span class="ui-win__who">Master toilet</span><span class="ui-win__sub">11.5 × 10 ft · green marble wall</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Stone</span></li>
+                  <li class="ui-win__row" data-row="" data-peek-to="pooja" tabindex="0"><span class="ui-avatar" data-tone="5">PJ</span><span class="ui-win__who">Pooja</span><span class="ui-win__sub">8 × 10 ft · teak mandir</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Marble</span></li>
+                  <li class="ui-win__row" data-row=""><span class="ui-avatar" data-tone="3">B2</span><span class="ui-win__who">Bedroom 2</span><span class="ui-win__sub">18.5 × 15.5 ft · desk</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Teak</span></li>
+                  <li class="ui-win__row" data-row=""><span class="ui-avatar" data-tone="1">B3</span><span class="ui-win__who">Bedroom 3</span><span class="ui-win__sub">14.5 × 18.5 ft</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Teak</span></li>
+                  <li class="ui-win__row" data-row=""><span class="ui-avatar" data-tone="4">DN</span><span class="ui-win__who">Dining</span><span class="ui-win__sub">18 × 15.5 ft · six seats</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Marble</span></li>
+                  <li class="ui-win__row" data-row=""><span class="ui-avatar" data-tone="2">FY</span><span class="ui-win__who">Foyer</span><span class="ui-win__sub">8 × 10 ft · console</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Marble</span></li>
+                  <li class="ui-win__row" data-row=""><span class="ui-avatar" data-tone="5">VR</span><span class="ui-win__who">Verandah</span><span class="ui-win__sub">35.5 × 9 ft · jhoola</span><span class="ui-win__st is-done" data-st="">Baked</span><span class="ui-win__age">Stone</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <img data-peek-for="living" src="img/walk-living.webp" alt="The living room in the walkthrough" loading="eager">
+          <img data-peek-for="master" src="img/walk-master.webp" alt="The master bedroom in the walkthrough" loading="eager" hidden="">
+          <img data-peek-for="kitchen" src="img/walk-kitchen.webp" alt="The kitchen in the walkthrough" loading="eager" hidden="">
+          <img data-peek-for="toilet" src="img/walk-toilet.webp" alt="The master toilet in the walkthrough" loading="eager" hidden="">
+          <img data-peek-for="pooja" src="img/walk-pooja.webp" alt="The pooja room in the walkthrough" loading="eager" hidden="">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" style="--hm: 2" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-h">From plan to walkthrough in 3 steps</h2>
+        <p>The plan for Kesar Villa, a 2,640 sq ft villa, was read in 52 seconds and built in 126.</p>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <span class="step-num">1</span>
+          <h3>Drop in your floor plan</h3>
+          <p>An image of the plan, a mood board and a few lines about the family.</p>
+          <div class="panel"><img class="frame__img" src="img/plan.webp" alt="The Kesar Villa floor plan" loading="eager"></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">2</span>
+          <h3>Get every room furnished</h3>
+          <p>Walls, doors and windows come from the drawing; beds, sofas and kitchens are placed by room type.</p>
+          <div class="panel"><img class="frame__img" src="img/render-master.webp" alt="The furnished master bedroom rendered in Blender" loading="eager"></div>
+        </article>
+        <article class="card card--row span-4">
+          <span class="step-num">3</span>
+          <h3>Send your client one link</h3>
+          <p>The house opens on any phone in 13 MB, with each room one tap away.</p>
+          <div class="panel"><img class="frame__img" src="img/walk-kitchen.webp" alt="The kitchen as the client sees it in the walkthrough" loading="eager"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" id="outputs" aria-labelledby="out-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="out-h">Five things from one plan. <span class="muted">All from the same project file.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row span-8">
+            <h3>Photos for the client deck</h3>
+            <p>A magazine-style photo of every room, from the same camera as the 3D view.</p>
+            <div class="panel"><img class="frame__img" src="img/photo-living.webp" alt="Photo of the Kesar Villa living room with a curved sofa and a paper lantern" loading="eager"></div>
+          </article>
+          <article class="card card--row span-4">
+            <h3>A 30-second film</h3>
+            <p>Ready for Instagram, upright and wide.</p>
+            <div class="panel"><video src="img/film.mp4" poster="img/film-poster.jpg" muted="" playsinline="" controls="" preload="none" aria-label="The Kesar Villa film"></video></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row span-4">
+          <h3>Walk it in VR</h3>
+          <p>Quest sticks, or look and pinch on Vision Pro.</p>
+          <div class="panel"><img class="frame__img" src="img/walk-master.webp" alt="The master bedroom in the walkthrough" loading="eager"></div>
+        </article>
+        <article class="card card--row span-4">
+          <h3>Check the plan against NBC</h3>
+          <p>Room sizes, window area and daylight, room by room.</p>
+          <div class="panel"><div class="review ui" role="img" aria-label="The plan review table">
+            <table>
+              <tbody><tr><th>Room</th><th>Area</th><th>Daylight</th></tr>
+              <tr><td>Living</td><td>58.3 m²</td><td class="bad">0.2%, add glazing</td></tr>
+              <tr><td>Master bedroom</td><td>33.5 m²</td><td class="ok">Cross-ventilated</td></tr>
+              <tr><td>Kitchen</td><td>20.2 m²</td><td class="bad">0.7%</td></tr>
+              <tr><td>Bedroom 2</td><td>26.6 m²</td><td class="ok">Cross-ventilated</td></tr>
+              <tr><td>Ceiling</td><td>2.74 m</td><td class="bad">Under 2.75 m</td></tr>
+            </tbody></table>
+          </div></div>
+        </article>
+        <article class="card card--row span-4">
+          <h3>Rooms that feel Indian</h3>
+          <p>Pooja rooms with jaali, verandah jhoolas, teak, brass and Jaipur rugs.</p>
+          <div class="panel"><img class="frame__img" src="img/photo-pooja.webp" alt="Photo of the pooja room with a carved teak mandir and marigolds" loading="eager"></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section mo-la is-live" id="statement" data-moment="letters-assemble" aria-labelledby="st-h" data-moment-mounted="1">
+    <div class="wrap">
+      <h2 id="st-h" class="mo-la__type" aria-label="Walk it before it's built"><span class="mo-w" aria-hidden="true"><span class="mo-c"><span class="mo-i" style="">W</span></span><span class="mo-c"><span class="mo-i" style="">a</span></span><span class="mo-c"><span class="mo-i" style="">l</span></span><span class="mo-c"><span class="mo-i" style="">k</span></span></span> <span class="mo-w" aria-hidden="true"><span class="mo-c"><span class="mo-i" style="">i</span></span><span class="mo-c"><span class="mo-i" style="">t</span></span></span> <span class="mo-w" aria-hidden="true"><span class="mo-c"><span class="mo-i" style="">b</span></span><span class="mo-c"><span class="mo-i" style="">e</span></span><span class="mo-c"><span class="mo-i" style="">f</span></span><span class="mo-c"><span class="mo-i" style="">o</span></span><span class="mo-c"><span class="mo-i" style="">r</span></span><span class="mo-c"><span class="mo-i" style="">e</span></span></span> <span class="mo-w" aria-hidden="true"><span class="mo-c"><span class="mo-i" style="">i</span></span><span class="mo-c"><span class="mo-i" style="">t</span></span><span class="mo-c"><span class="mo-i" style="">'</span></span><span class="mo-c"><span class="mo-i" style="">s</span></span></span> <span class="mo-w" aria-hidden="true"><span class="mo-c"><span class="mo-i" style="">b</span></span><span class="mo-c"><span class="mo-i" style="">u</span></span><span class="mo-c"><span class="mo-i" style="">i</span></span><span class="mo-c"><span class="mo-i" style="">l</span></span><span class="mo-c"><span class="mo-i" style="">t</span></span></span></h2>
+      <p class="mo-la__sub">Clients approve what they have walked through, so changes come at the plan stage, not on site.</p>
+    </div>
+  </section>
+
+  <section class="section" id="impact" aria-labelledby="imp-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-6 stack-6">
+          <h2 id="imp-h">What the walkthrough changes for your studio</h2>
+          <ul class="rows">
+            <li><span class="rows__name">Sign-off in the first meeting</span><p>The client walks the plan instead of reading it, so questions come before construction drawings.</p></li>
+            <li><span class="rows__name">No charge per view</span><p>Every room and every angle comes from one run; a revised plan is another two minutes.</p></li>
+            <li><span class="rows__name">A post for every project</span><p>The film and photos go straight to your studio's Instagram.</p></li>
+            <li><span class="rows__name">Your plan stays with you</span><p>It runs on your own Mac; nothing is uploaded unless you publish it.</p></li>
+          </ul>
+        </div>
+        <div class="frame frame--photo span-6 start-7" style="aspect-ratio: 4 / 5"><img class="frame__img" src="img/photo-verandah.webp" alt="Photo of the Kesar Villa verandah with a jhoola and cane chairs" loading="eager"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing" style="--hm: 2" aria-labelledby="price-h">
+    <div class="wrap">
+      <div class="grid grid--top">
+        <div class="span-4 stack-4">
+          <h2 id="price-h">Pricing</h2>
+          <p class="muted">Both include the walkthrough, room photos, the film, VR and the plan review.</p>
+          <a class="link" href="#faq">Read the questions</a>
+          <div class="frame frame--photo" style="aspect-ratio: 4 / 3"><img class="frame__img" src="img/photo-toilet.webp" alt="Photo of the master toilet with a green marble wall and a round backlit mirror" loading="eager"></div>
+        </div>
+        <article class="card card--plan span-4 start-5">
+          <h3>Run it yourself</h3>
+          <p class="muted">For studios with a Mac</p>
+          <p class="t-stat">Free</p>
+          <a class="btn btn--secondary" href="https://github.com/RiyaParikh0112/production-house">Get the code</a>
+          <ul class="rows">
+            <li>MIT licence, use it on client work</li>
+            <li>Blender, Chrome and the Codex CLI</li>
+            <li>About two minutes per house</li>
+            <li>Plans never leave your Mac</li>
+            <li>Architecture skills for Claude Code</li>
+          </ul>
+        </article>
+        <article class="card card--plan span-4 start-9 is-featured">
+          <h3>Done for you</h3>
+          <p class="muted">We build it and send the link</p>
+          <p class="t-stat">Price on request</p>
+          <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan</a>
+          <ul class="rows">
+            <li>Send a plan image or PDF</li>
+            <li>We check every wall and door</li>
+            <li>Furniture styled to your mood board</li>
+            <li>Published on your own link</li>
+            <li>One round of changes</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" style="--hm: 2" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid grid--top fill">
+        <div class="span-6 stack-4">
+          <h2 id="faq-h">Questions</h2>
+          <p class="muted">What architects ask before their first project.</p>
+          <a class="link" href="#contact">Ask us something else</a>
+          <div class="frame frame--photo" style="aspect-ratio: 3 / 2"><img class="frame__img" src="img/render-toilet.webp" alt="The master toilet rendered in Blender from the same plan" loading="eager"></div>
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3>Do I need a 3D model?</h3><p>No. An image of the floor plan is enough; the walls, doors, windows and rooms are read from it, and you can correct any of them in one file.</p></div>
+          <div class="faq__item"><h3>Will the walkthrough change my design?</h3><p>No. The layout comes from your drawing. Furniture is a starting point you can change room by room.</p></div>
+          <div class="faq__item"><h3>What does a client need to open the link?</h3><p>A phone or a laptop with a browser. The house is 13 MB and opens from a link.</p></div>
+          <div class="faq__item"><h3>Does it work on Apple Vision Pro?</h3><p>Yes, in Safari: tap View in VR, then look at the floor and pinch to move. Meta Quest uses its sticks.</p></div>
+          <div class="faq__item"><h3>Can a contractor build from the walkthrough?</h3><p>No. It shows the design so the client can decide; build from your drawings.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div><h2 id="close-h">Send us one floor plan</h2><p class="t-lead">We reply with a walkthrough link of your project.</p></div>
+        <a class="btn btn--primary" href="mailto:hello@productionhouse.example?subject=Floor%20plan">Send your floor plan<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">Production House</p>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <p class="footer__lede">Walkthroughs from floor plans, for architects.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Product</h3><ul><li><a href="#walkthrough">Walkthrough</a></li><li><a href="#outputs">Photos and film</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Studio</h3><ul><li><a href="#how">How it works</a></li><li><a href="#impact">For your studio</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Pricing</h3><ul><li><a href="#pricing">Plans</a></li><li><a href="#faq">Questions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Code</h3><ul><li><a href="https://github.com/RiyaParikh0112/production-house">GitHub</a></li><li><a href="#contact">Contact</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 Production House &nbsp; MIT licence</span>
+        <div class="socials"></div>
+        <span class="credits">Models and textures via Poly Haven</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+
+
+</body></html>

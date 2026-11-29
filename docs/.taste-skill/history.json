@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "card-pastels"
+ ],
+ "types": [
+  "schibsted"
+ ],
+ "dealt": [
+  "schibsted",
+  "gabarito",
+  "funnel"
+ ],
+ "moments": [
+  {
+   "id": "letters-assemble",
+   "at": "2026-11-29T06:31:30.612Z",
+   "seed": "780116cd"
+  }
+ ]
+}

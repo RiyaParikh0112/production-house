@@ -1,0 +1,11 @@
+{
+ "page": "index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "floor plan to 3D walkthrough tool for architects",
+ "primary": "Send your floor plan",
+ "rounds": 3,
+ "start": "2026-11-29T06:31:07.945Z",
+ "by": "gate.mjs --start"
+}

@@ -1,0 +1,1043 @@
+{
+ "start": "2026-11-29T06:31:07.945Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-11-29T06:37:01.725Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 86,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T06:37:10.870Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 86,
+   "round": 1,
+   "reused": true,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T06:38:22.548Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 16,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-29T14:38:12.367Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 20,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "floor plan to 3D walkthrough tool for architects",
+  "primary": "Send your floor plan",
+  "rounds": 3,
+  "start": "2026-11-29T06:31:07.945Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "ae97bf2b76b46d72:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "ae97bf2b76b46d72",
+ "page": "index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "empty-visual",
+    "where": "div.hero__window > div.ly-piece.d-win > div.d-win__body > img.shot \"walk-living.webp\"",
+    "msg": "the picture shows nothing here: with it hidden the screen looks the same (the picture is there but invisible: faded out, clipped or covered), so the visitor sees only the ground behind it",
+    "fix": "make the visual draw at every width: a picture that loads, an effect that renders, or its still fallback; never an empty frame",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "empty-visual"
+    ],
+    "wheres": [
+     "div.hero__window > div.ly-piece.d-win > div.d-win__body > img.shot \"walk-living.webp\""
+    ]
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Drop in a plan and a mood board. In abou\"",
+    "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Clients approve what t\"",
+    "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "text-contrast"
+    ],
+    "wheres": [
+     "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Drop in a plan and a mood board. In abou\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#pricing / section#faq",
+    "msg": "359px between these sections, +91% against the median 188px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "section#pricing / section#faq"
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#faq / footer#contact",
+    "msg": "324px between these sections, +60% against the median 202px of gaps at a change of ground",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "section#faq / footer#contact"
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "section#impact \"What the walkthrough changes for your st\"",
+    "msg": "the section's content does not fit it: its content is 5px taller than the section (scrollHeight 905, clientHeight 900); its lowest content ends 905px below its top, past 828px (the section less 72px of bottom padding); 2 parts lie outside the section's box (SR-2)",
+    "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "section#impact \"What the walkthrough changes for your st\"",
+     "section#impact > div.wrap > div.grid.grid--top > div.frame.frame--photo"
+    ]
+   },
+   {
+    "check": "section-height",
+    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\"",
+    "msg": "\"Photo of the Kesar Villa veranda\" lies outside section 6 (120 to 905px from its top; the section is 900px tall) (SR-2)",
+    "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-height"
+    ],
+    "wheres": [
+     "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\""
+    ]
+   },
+   {
+    "check": "row-lines",
+    "where": "section#pricing > div.wrap > div.grid.grid--top \"Pricing Both include the walkthrough, ro\"",
+    "msg": "a row of 3 items: its items are 485/537/537px tall, not one height (2px either way) (SR-7)",
+    "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+    "widths": [
+     1440
+    ],
+    "from": "consistency",
+    "ids": [
+     "row-lines"
+    ],
+    "wheres": [
+     "section#pricing > div.wrap > div.grid.grid--top \"Pricing Both include the walkthrough, ro\""
+    ]
+   },
+   {
+    "check": "flush",
+    "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\"",
+    "msg": "section#impact and section#pricing run together: -175px between their content, on one ground",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "flush"
+    ],
+    "wheres": [
+     "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\""
+    ]
+   },
+   {
+    "check": "nav",
+    "where": "header.nav",
+    "msg": "the nav has no bar, and its pieces sit past the content's edges (50-420px against 24-366px)",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "header.nav"
+    ]
+   },
+   {
+    "check": "nav",
+    "where": "header.nav > div.wrap.nav__bar > button.nav__toggle",
+    "msg": "\"\" sits outside the nav bar header.nav (0-390px)",
+    "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "nav"
+    ],
+    "wheres": [
+     "header.nav > div.wrap.nav__bar > button.nav__toggle"
+    ]
+   },
+   {
+    "check": "collide",
+    "where": "section#impact > div.wrap > div.grid.grid--top > div.frame.frame--photo",
+    "msg": "the words \"Pricing\" and the card div.grid.grid--top > div.frame.frame--photo of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+    "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
+    "widths": [
+     390,
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "collide"
+    ],
+    "wheres": [
+     "section#impact > div.wrap > div.grid.grid--top > div.frame.frame--photo"
+    ]
+   },
+   {
+    "check": "contrast",
+    "where": "div.wrap > div.grid.grid--top > div.span-4.stack-4 > p.muted \"Both include the walkthrough, room photo\"",
+    "msg": "body text over a picture reads at 1.2:1 at its worst tenth (needs 4.5:1), on a busy ground",
+    "fix": "put the text on a calm part of the picture, or on a solid panel",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "contrast"
+    ],
+    "wheres": [
+     "div.wrap > div.grid.grid--top > div.span-4.stack-4 > p.muted \"Both include the walkthrough, room photo\""
+    ]
+   },
+   {
+    "check": "contrast",
+    "where": "div.wrap > div.grid.grid--top > div.span-4.stack-4 > a.link \"Read the questions\"",
+    "msg": "body text over a effect reads at 2.6:1 at its worst tenth (needs 4.5:1), on a busy ground",
+    "fix": "put the text on a calm part of the picture, or on a solid panel",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "contrast"
+    ],
+    "wheres": [
+     "div.wrap > div.grid.grid--top > div.span-4.stack-4 > a.link \"Read the questions\""
+    ]
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#how / section#outputs",
+    "msg": "432px between these sections, +149% against the median 174px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "section-gaps"
+    ],
+    "wheres": [
+     "section#how / section#outputs"
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions \"Send your floor plan\"",
+    "msg": "at 320px wide it runs 45px past the screen's right edge (cut there: the page clips what runs past it)",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "header.nav > div.wrap.nav__bar > div.nav__actions \"Send your floor plan\""
+    ]
+   },
+   {
+    "check": "off-viewport",
+    "where": "header.nav > div.wrap.nav__bar > button.nav__toggle",
+    "msg": "at 320px wide it runs 97px past the screen's right edge (cut there: the page clips what runs past it)",
+    "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+    "widths": [
+     320
+    ],
+    "from": "consistency",
+    "ids": [
+     "off-viewport"
+    ],
+    "wheres": [
+     "header.nav > div.wrap.nav__bar > button.nav__toggle"
+    ]
+   },
+   {
+    "check": "edge-right",
+    "where": "nav actions",
+    "msg": "end at x 433.2, the page's right line is 366",
+    "fix": "end it on the .wrap right line",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "edge-right"
+    ],
+    "wheres": [
+     "nav actions"
+    ]
+   },
+   {
+    "check": "screen-height",
+    "where": "#outputs section.section.g2 \"Five things from one plan. All f\"",
+    "msg": "1841px, 2.18 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+    "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "screen-height"
+    ],
+    "wheres": [
+     "#outputs section.section.g2 \"Five things from one plan. All f\""
+    ]
+   },
+   {
+    "check": "sparse",
+    "where": "#statement section.section.mo-la \"Walk it before it's built Client\"",
+    "msg": "its content fills 35% of its screen; merge it or give it its visual (0.55 is the aim)",
+    "fix": "fill the section or make it a screen shorter",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "sparse"
+    ],
+    "wheres": [
+     "#statement section.section.mo-la \"Walk it before it's built Client\""
+    ]
+   },
+   {
+    "check": "neighbour",
+    "where": "#pricing section.section \"Pricing Both include the walkthr\"",
+    "msg": "framed, 213px of #impact section.section \"What the walkthrough changes for\" shows",
+    "fix": "keep the next section's heading and picture out of this screen",
+    "widths": [
+     390
+    ],
+    "from": "layout",
+    "ids": [
+     "neighbour"
+    ],
+    "wheres": [
+     "#pricing section.section \"Pricing Both include the walkthr\""
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "copy-headings",
+    "where": "h2#st-h \"Walk it before it's built\"",
+    "msg": "\"Walk it before it's built\" names no product, part, place or section (the one brand line a page may have)",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-headings",
+    "where": "div.wrap > div.grid > article.card.card--row:nth-of-type(3) > h3 \"Send your client one link\"",
+    "msg": "the card title \"Send your client one link\" names no product, part, place or section (4 card titles like it) (and 3 more like it: \"Walk it in VR\", \"Run it yourself\", \"Done for you\")",
+    "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "col-edge",
+    "where": "section#walkthrough > div.wrap > div.ui.app > div.app__pane.app__pane--open",
+    "msg": "the second column starts at 3 places: 614px (section#walkthrough), 732px (section#impact, section#faq), 949px (section#outputs)",
+    "fix": "start the second column of every split on the same one or two grid columns",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "tilt",
+    "where": "h2#st-h > span.mo-w:nth-of-type(5) > span.mo-c:nth-of-type(2) > span.mo-i \"u\"",
+    "msg": "rotated -17.3° (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "set it straight",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-contrast",
+    "where": "div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__st \"Baked\"",
+    "msg": "10 lines of text in drawn mocks read under 4.5:1 (1 colour pair), the worst \"Baked\" in #81817d on #f7f7f5 at 3.65:1",
+    "fix": "lift the mocks' muted text (labels, meta, initials) to 4.5:1 on their own panel, or set it larger",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#impact / section#pricing",
+    "msg": "111px between these sections, -41% against the median 188px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#faq / footer#contact",
+    "msg": "uneven space at the edge of a band: 208px outside its edge, 116px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.wrap > div.grid.grid--top > div.span-6.stack-4 > a.link \"Ask us something else\"",
+    "msg": "\"Ask us something else\" goes to #contact, in the footer",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "links",
+    "where": "div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a \"Contact\"",
+    "msg": "\"Contact\" goes to #contact, the block it already sits in",
+    "fix": "point every link at a real section, page or file",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-set",
+    "where": "div.grid > article.card.card--row:nth-of-type(3) > div.panel > img.frame__img \"photo-pooja.webp\"",
+    "msg": "5 photographs in more than one look: saturation from 0.40 to 0.72; the odd one out is photo-pooja.webp",
+    "fix": "grade the photographs to one look (light, colour, warmth), or replace the odd one out",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "header.nav > div.wrap.nav__bar > a.nav__logo \"Production House\"",
+    "msg": "\"Production House\" opens a section headed \"3D walkthroughs from a floor plan\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link \"Product\"",
+    "msg": "\"Product\" opens a section headed \"Five things from one plan. All from the same proje\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1) \"WalkthroughEvery room, on any phone\"",
+    "msg": "\"WalkthroughEvery room, on any phone\" opens a section headed \"The whole house in one link\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2) \"Room photosMagazine style, per room\"",
+    "msg": "\"Room photosMagazine style, per room\" opens a section headed \"Five things from one plan. All from the same proje\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(3) \"FilmA 30-second reel\"",
+    "msg": "\"FilmA 30-second reel\" opens a section headed \"Five things from one plan. All from the same proje\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(3) \"Run it yourselfFree and open source\"",
+    "msg": "\"Run it yourselfFree and open source\" opens a section headed \"Pricing\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__item:nth-of-type(1) > div.nav__menu > div.wrap.grid > a.menu-card.span-3 \"Apple Vision Pro Walk the house at full \"",
+    "msg": "\"Apple Vision Pro Walk the house at full \" opens a section headed \"Five things from one plan. All from the same proje\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"How it works\"",
+    "msg": "\"How it works\" opens a section headed \"From plan to walkthrough in 3 steps\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2) \"Room photosMagazine style, per\"",
+    "msg": "4 entries of one menu go to the same place (#outputs): \"Room photosMagazine style, per\", \"FilmA 30-second reel\", \"Plan reviewNBC 2016 sizes and \", \"Apple Vision Pro Walk the hous\"",
+    "fix": "give each menu entry its own target (its section, its tab, its page), or show fewer entries",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "label-centre",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Send your floor plan\"",
+    "msg": "its label sits 18px off-centre (25px of room at the left, 43px at the right) (and 1 more like it: \"Send your floor plan\")",
+    "fix": "centre the label in its button, or fill the empty side with an icon",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#faq \"Questions\"",
+    "msg": "2 sections over 90 words a screen outside the UI mocks (\"Questions\" 147, \"Pricing\" 101); 67 words a screen across the page (607 words in 9 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "div.wrap > div.grid > article.card.card--row:nth-of-type(1) > p \"An image of the plan, a mood board and a\"",
+    "msg": "a caption-like line of 16px sits 32px over the picture plan.webp: \"An image of the plan, a mood board and a...\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "visual-caption",
+    "where": "div.group > div.grid > article.card.card--row:nth-of-type(1) > p \"A magazine-style photo of every room, fr\"",
+    "msg": "a caption-like line of 16px sits 32px over the picture photo-living.webp: \"A magazine-style photo of every room, fr...\"; no caption or description under any image, render or visual (house rule)",
+    "fix": "take the line away: no caption or description under, over or on any image, render or visual; a licence credit goes in one footer line",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"send your floor plan\"",
+    "msg": "\"send your floor plan\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#impact / section#pricing",
+    "msg": "111px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+    "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#impact \"What the walkthrough changes for your st\"",
+    "msg": "pictures, effects and mocks cover 20% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "contrast",
+    "where": "h2#price-h \"Pricing\"",
+    "msg": "large text over a picture reads at 1.7:1 at its worst tenth (needs 3:1), on a busy ground",
+    "fix": "put the text on a calm part of the picture, or on a solid panel",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "main#top > section.hero.hero--centred / section#walkthrough",
+    "msg": "118px between these sections, -32% against the median 174px",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "unit-break",
+    "where": "div.wrap > div.grid > article.card.card--row:nth-of-type(3) > p \"The house opens on any phone in 13 MB, w\"",
+    "msg": "\"13 MB\" breaks across two lines: the number ends one line and its unit starts the next",
+    "fix": "keep a number with its unit: a no-break space (&nbsp;) between them",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "photo-weight",
+    "where": "div.grid > article.card.card--row:nth-of-type(1) > div.panel > img.frame__img \"photo-living.webp\"",
+    "msg": "3 photographs are 3x or more wider than drawn on the phone, with no srcset: photo-living.webp is 1400px (222 KB) for a 300px frame; on a phone it arrives late and its frame shows only its ground until then",
+    "fix": "give each photograph srcset and sizes (a 800px and a 1600px file), or a smaller file: the frame never shows empty",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 127,
+   "layout": 4
+  }
+ },
+ "open": [
+  {
+   "check": "empty-visual",
+   "where": "div.hero__window > div.ly-piece.d-win > div.d-win__body > img.shot \"walk-living.webp\"",
+   "msg": "the picture shows nothing here: with it hidden the screen looks the same (the picture is there but invisible: faded out, clipped or covered), so the visitor sees only the ground behind it",
+   "fix": "make the visual draw at every width: a picture that loads, an effect that renders, or its still fallback; never an empty frame",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "empty-visual"
+   ],
+   "wheres": [
+    "div.hero__window > div.ly-piece.d-win > div.d-win__body > img.shot \"walk-living.webp\""
+   ]
+  },
+  {
+   "check": "text-contrast",
+   "where": "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Drop in a plan and a mood board. In abou\"",
+   "msg": "body text in #666662 on #f7f7f5 reads 5.38:1 (needs 7:1); 2 like it, like \"Clients approve what t\"",
+   "fix": "body text in the ink at 7:1 or more; grey (4.5:1 or more) only for captions and labels",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "text-contrast"
+   ],
+   "wheres": [
+    "div.wrap > div.hero-text > div.hero__c > p.hero__lead \"Drop in a plan and a mood board. In abou\""
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "section#pricing / section#faq",
+   "msg": "359px between these sections, +91% against the median 188px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "section#pricing / section#faq"
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "section#faq / footer#contact",
+   "msg": "324px between these sections, +60% against the median 202px of gaps at a change of ground",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "section#faq / footer#contact"
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "section#impact \"What the walkthrough changes for your st\"",
+   "msg": "the section's content does not fit it: its content is 5px taller than the section (scrollHeight 905, clientHeight 900); its lowest content ends 905px below its top, past 828px (the section less 72px of bottom padding); 2 parts lie outside the section's box (SR-2)",
+   "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "section#impact \"What the walkthrough changes for your st\"",
+    "section#impact > div.wrap > div.grid.grid--top > div.frame.frame--photo"
+   ]
+  },
+  {
+   "check": "section-height",
+   "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\"",
+   "msg": "\"Photo of the Kesar Villa veranda\" lies outside section 6 (120 to 905px from its top; the section is 900px tall) (SR-2)",
+   "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-height"
+   ],
+   "wheres": [
+    "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"Photo of the Kesar Villa verandah with a\""
+   ]
+  },
+  {
+   "check": "row-lines",
+   "where": "section#pricing > div.wrap > div.grid.grid--top \"Pricing Both include the walkthrough, ro\"",
+   "msg": "a row of 3 items: its items are 485/537/537px tall, not one height (2px either way) (SR-7)",
+   "fix": "start the row's first item on the container's left line and end its last on the right line, every item one height",
+   "widths": [
+    1440
+   ],
+   "from": "consistency",
+   "ids": [
+    "row-lines"
+   ],
+   "wheres": [
+    "section#pricing > div.wrap > div.grid.grid--top \"Pricing Both include the walkthrough, ro\""
+   ]
+  },
+  {
+   "check": "flush",
+   "where": "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\"",
+   "msg": "section#impact and section#pricing run together: -175px between their content, on one ground",
+   "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "flush"
+   ],
+   "wheres": [
+    "div.wrap > div.grid.grid--top > div.frame.frame--photo > img.frame__img \"img: Photo of the Kesar Villa verandah w\""
+   ]
+  },
+  {
+   "check": "nav",
+   "where": "header.nav",
+   "msg": "the nav has no bar, and its pieces sit past the content's edges (50-420px against 24-366px)",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "header.nav"
+   ]
+  },
+  {
+   "check": "nav",
+   "where": "header.nav > div.wrap.nav__bar > button.nav__toggle",
+   "msg": "\"\" sits outside the nav bar header.nav (0-390px)",
+   "fix": "make the nav one bar from the content's left edge to its right edge, with every link and action inside it",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "nav"
+   ],
+   "wheres": [
+    "header.nav > div.wrap.nav__bar > button.nav__toggle"
+   ]
+  },
+  {
+   "check": "collide",
+   "where": "section#impact > div.wrap > div.grid.grid--top > div.frame.frame--photo",
+   "msg": "the words \"Pricing\" and the card div.grid.grid--top > div.frame.frame--photo of another section lie in one place: the card runs out of its section, which is shorter than what it holds",
+   "fix": "on a phone nothing lies on anything else: let the section grow with its content (min-height for its screens, never a fixed height; --hm: 2 when it needs two) or cut what it holds; keep pictures and cards off the buttons; pad the page under a fixed bar by the bar's height (top: the first section; end: the footer)",
+   "widths": [
+    390,
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "collide"
+   ],
+   "wheres": [
+    "section#impact > div.wrap > div.grid.grid--top > div.frame.frame--photo"
+   ]
+  },
+  {
+   "check": "contrast",
+   "where": "div.wrap > div.grid.grid--top > div.span-4.stack-4 > p.muted \"Both include the walkthrough, room photo\"",
+   "msg": "body text over a picture reads at 1.2:1 at its worst tenth (needs 4.5:1), on a busy ground",
+   "fix": "put the text on a calm part of the picture, or on a solid panel",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "contrast"
+   ],
+   "wheres": [
+    "div.wrap > div.grid.grid--top > div.span-4.stack-4 > p.muted \"Both include the walkthrough, room photo\""
+   ]
+  },
+  {
+   "check": "contrast",
+   "where": "div.wrap > div.grid.grid--top > div.span-4.stack-4 > a.link \"Read the questions\"",
+   "msg": "body text over a effect reads at 2.6:1 at its worst tenth (needs 4.5:1), on a busy ground",
+   "fix": "put the text on a calm part of the picture, or on a solid panel",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "contrast"
+   ],
+   "wheres": [
+    "div.wrap > div.grid.grid--top > div.span-4.stack-4 > a.link \"Read the questions\""
+   ]
+  },
+  {
+   "check": "section-gaps",
+   "where": "section#how / section#outputs",
+   "msg": "432px between these sections, +149% against the median 174px",
+   "fix": "use one gap between sections (all within 25% of each other)",
+   "widths": [
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "section-gaps"
+   ],
+   "wheres": [
+    "section#how / section#outputs"
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "header.nav > div.wrap.nav__bar > div.nav__actions \"Send your floor plan\"",
+   "msg": "at 320px wide it runs 45px past the screen's right edge (cut there: the page clips what runs past it)",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "header.nav > div.wrap.nav__bar > div.nav__actions \"Send your floor plan\""
+   ]
+  },
+  {
+   "check": "off-viewport",
+   "where": "header.nav > div.wrap.nav__bar > button.nav__toggle",
+   "msg": "at 320px wide it runs 97px past the screen's right edge (cut there: the page clips what runs past it)",
+   "fix": "keep it inside the screen at this width: let it shrink, wrap or stack",
+   "widths": [
+    320
+   ],
+   "from": "consistency",
+   "ids": [
+    "off-viewport"
+   ],
+   "wheres": [
+    "header.nav > div.wrap.nav__bar > button.nav__toggle"
+   ]
+  },
+  {
+   "check": "edge-right",
+   "where": "nav actions",
+   "msg": "end at x 433.2, the page's right line is 366",
+   "fix": "end it on the .wrap right line",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "edge-right"
+   ],
+   "wheres": [
+    "nav actions"
+   ]
+  },
+  {
+   "check": "screen-height",
+   "where": "#outputs section.section.g2 \"Five things from one plan. All f\"",
+   "msg": "1841px, 2.18 screens; a section is exactly one or two (--h), or on a phone at least one that its content fills",
+   "fix": "make the section exactly one or two screens (--h: 1 or 2)",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "screen-height"
+   ],
+   "wheres": [
+    "#outputs section.section.g2 \"Five things from one plan. All f\""
+   ]
+  },
+  {
+   "check": "sparse",
+   "where": "#statement section.section.mo-la \"Walk it before it's built Client\"",
+   "msg": "its content fills 35% of its screen; merge it or give it its visual (0.55 is the aim)",
+   "fix": "fill the section or make it a screen shorter",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "sparse"
+   ],
+   "wheres": [
+    "#statement section.section.mo-la \"Walk it before it's built Client\""
+   ]
+  },
+  {
+   "check": "neighbour",
+   "where": "#pricing section.section \"Pricing Both include the walkthr\"",
+   "msg": "framed, 213px of #impact section.section \"What the walkthrough changes for\" shows",
+   "fix": "keep the next section's heading and picture out of this screen",
+   "widths": [
+    390
+   ],
+   "from": "layout",
+   "ids": [
+    "neighbour"
+   ],
+   "wheres": [
+    "#pricing section.section \"Pricing Both include the walkthr\""
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 31,
+ "at": "2026-11-29T14:38:12.368Z",
+ "openTold": true
+}

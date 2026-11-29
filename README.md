@@ -1,8 +1,14 @@
 # Production House
 
+![Kesar Villa walkthrough: the living room, master bedroom, kitchen and master toilet, built from a floor plan](docs/img/walk-living.webp)
+
 **For architects and builders: drop in a floor plan, get a walkable 3D home your client can open on a phone, room photos, realistic baked rooms, a 30-second film, and VR on Quest and Vision Pro.**
 
-**Live demo:** [Kesar Villa tour](https://riyaparikh0112.github.io/kesar-villa-tour/) · [Realistic living room](https://riyaparikh0112.github.io/kesar-villa-tour/baked.html)
+**Product page:** [riyaparikh0112.github.io/production-house](https://riyaparikh0112.github.io/production-house/) · **Live demo:** [Kesar Villa walkthrough](https://riyaparikh0112.github.io/kesar-villa-tour/house.html)
+
+| Room photo | Blender render | Walkthrough |
+|---|---|---|
+| ![](docs/img/photo-toilet.webp) | ![](docs/img/render-toilet.webp) | ![](docs/img/walk-toilet.webp) |
 
 ```
 plan.png + moodboard.png + brief.txt
